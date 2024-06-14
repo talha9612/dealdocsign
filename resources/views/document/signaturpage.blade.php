@@ -9,6 +9,37 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/document.css') }}">
     <style>
+        .field-value{
+            cursor: all-scroll;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .input-wrapper:hover .close-btn {
+            display: block;
+        }
+
+        .close-btn {
+            position: absolute;
+            right: 0;
+            font-size: 10px;
+            margin-top: -30px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .close-btn::before {
+            content: "\2716";
+            color: black;
+        }
+
+        .close-btn:hover::before {
+            color: red;
+        }
+
         #signature-pad {
             border: 1px solid #ced4da;
             border-radius: 4px;
@@ -485,25 +516,55 @@
 
             var inputWrapper = document.createElement('DIV');
             inputWrapper.className = 'input-wrapper';
-
-            // Calculate the offset relative to the container where the drop occurs
-            var rect = event.target.getBoundingClientRect();
-            var offsetX = event.clientX - rect.left;
-            var offsetY = event.clientY - rect.top;
-
-            // Set the position of the input wrapper
-            inputWrapper.style.position = 'absolute';
-            inputWrapper.style.top = offsetY + 'px';
-            inputWrapper.style.left = offsetX + 'px';
-
             inputWrapper.appendChild(newInput);
+
+            var closeBtn = document.createElement('SPAN');
+            closeBtn.className = 'close-btn';
+            closeBtn.onclick = function() {
+                inputWrapper.parentNode.removeChild(inputWrapper);
+            };
+            inputWrapper.appendChild(closeBtn);
+
+            inputWrapper.style.position = 'absolute';
+            inputWrapper.style.left = event.clientX + 'px';
+            inputWrapper.style.top = event.clientY + 'px';
 
             var draggedElementsContainer = document.getElementById('dragged-elements-container');
             draggedElementsContainer.appendChild(inputWrapper);
+
+            makeDraggable(inputWrapper);
         }
 
+        function makeDraggable(element) {
+            var isDragging = false;
+            var offsetX, offsetY;
+
+            element.addEventListener('mousedown', function(e) {
+                isDragging = true;
+                offsetX = e.clientX - parseInt(element.style.left);
+                offsetY = e.clientY - parseInt(element.style.top);
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            });
+
+            function onMouseMove(e) {
+                if (isDragging) {
+                    element.style.left = e.clientX - offsetX + 'px';
+                    element.style.top = e.clientY - offsetY + 'px';
+                }
+            }
+
+            function onMouseUp() {
+                isDragging = false;
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+            }
+        }
 
         document.addEventListener('DOMContentLoaded', function() {
+            var inputWrappers = document.querySelectorAll('.input-wrapper');
+            inputWrappers.forEach(makeDraggable);
+
             document.querySelector('.document-send-btn').addEventListener('click', function(event) {
                 event.preventDefault();
 
@@ -549,6 +610,7 @@
                     });
             });
         });
+
         document.getElementById('add-sign-btn').onclick = function() {
             document.getElementById('signature-popup').style.display = 'block';
         }
