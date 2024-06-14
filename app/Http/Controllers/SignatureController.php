@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
+
+class SignatureController extends Controller
+{
+    // public function store(Request $request)
+    // {
+    //     $image = $request->input('image');
+       
+    //     $image = str_replace('data:image/png;base64,', '', $image);
+    //     $image = str_replace(' ', '+', $image);
+    //     $imageName = uniqid() . '.png';
+    //     Storage::disk('public')->put($imageName, base64_decode($image));
+
+    //     // // Save the image name in the database
+    //     // $signature = new Signature();
+    //     // $signature->image = $imageName;
+    //     // $signature->save();
+
+    //     return response()->json(['success' => 'Signature saved successfully!']);
+    // }
+    
+ public function handleRequest(Request $request)
+    {
+
+    $data = $request->all();
+    $base64Image = $request->input('chosen_file_image');
+
+    $extension = explode('/', mime_content_type($base64Image))[1];
+    $filename = 'image_' . time() . '.' . $extension;
+    $decodedImage = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
+
+    // Store the image using Laravel Storage facade
+    Storage::disk('public')->put('files/' . $filename, $decodedImage);
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+            'message' => 'Data received successfully'
+        ]);
+    }
+
+    public function getsig(request $request){
+          // Validate incoming request data
+        $validatedData = $request->validate([
+            'signature_data_url' => 'required|string' // You may need to adjust the validation rules
+        ]);
+        $signatureDataUrl = $validatedData['signature_data_url'];
+        $fileName = 'signature_' . uniqid() . '.png';
+        $filePath = public_path('signatures/' . $fileName);
+        file_put_contents($filePath, base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $signatureDataUrl)));
+        return redirect()->back()->with('success_message', 'Signature saved successfully!');
+    }
+
+       public function savetyped(Request $request)
+    {
+        // Validate incoming request data
+        $validatedData = $request->validate([
+            'user_name' => 'required|string',
+            'text_color' => 'required|string',
+            'font_style' => 'required|string',
+            'font_size' => 'required|integer|min:1|max:100',
+            'slope' => 'required|integer|min:-20|max:20',
+        ]);
+
+          $imageData = $request->input('imageBase64');
+          dd($imageData);
+    $imageData = str_replace('data:image/png;base64,', '', $imageData);
+    $imageData = str_replace(' ', '+', $imageData);
+
+    $imageName = 'image_' . time() . '.png';
+    $path = public_path('images') . '/' . $imageName;
+
+    try {
+        // Save the image to disk using File::put
+        File::put($path, base64_decode($imageData));
+
+        // Optionally, you can save $imageName to the database
+
+        return redirect()->back()->with('success', 'Image saved successfully!');
+    } catch (\Exception $e) {
+        // Handle any exceptions or errors
+        return redirect()->back()->with('error', 'Failed to save image.');
+    }
+    }
+    }
+
+
+

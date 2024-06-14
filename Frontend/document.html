@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CocoSign Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="resources/css/document.css">
+    <style>
+        .error {
+            border: 1px solid red;
+        }
+
+        .error-message {
+            color: red;
+            font-size: 0.8em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="signature-header">
+        <div class="logo">
+            DealDocSign
+        </div>
+        <div class="document-steps">
+            <div class="document-step-indicator document-step-indicator-1 completed">1 Add Documents</div>
+            <div class="document-step-indicator document-step-indicator-2">2 Add Recipients</div>
+            <div class="document-step-indicator document-step-indicator-3">3 Add Fields</div>
+            <div class="document-step-indicator document-step-indicator-4">4 Review & Send</div>
+        </div>
+        <div class="profile">
+            <div class="user-info">Muhammad Rashid <i class="fas fa-user-circle"></i></div>
+        </div>
+    </div>
+    <div class="document-container">
+        <!-- Step 1: Add Documents -->
+        <div class="document-step document-step-1 active">
+            <div class="document-section document-section-1">
+                <h2>Add Documents</h2>
+                <form id="document-form-step-1" class="document-form-step-1">
+                    <div class="document-upload-box">
+                        <div class="document-template-dropdown">
+                            <h3 for="document-template">Choose Template</h3>
+                            <select id="document-template" class="document-template">
+                                <option value="template1">Template 1</option>
+                                <option value="template2">Template 2</option>
+                            </select>
+                        </div>
+                        <div class="seprater">
+                            OR
+                        </div>
+                        <h3>Upload Files</h3>
+                        <div class="drop-image">
+                            <p>Drop one or more files here or</p>
+                            <input type="file" id="document-choose-file" class="document-choose-file-input" required>
+                            <label for="document-choose-file" class="document-choose-file-label">Choose File</label>
+                        </div>
+                        <input type="text" class="document-file-name" id="document-file-name"
+                            placeholder="No file chosen" readonly required>
+                        <button type="button" class="document-next-btn">Next</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Step 2: Add Recipients -->
+        <div class="document-step document-step-2">
+            <div class="document-section document-section-2">
+                <h2>Add Recipients</h2>
+                <form id="document-form-step-2" class="document-form-step-2">
+                    <div class="document-recipients-box">
+                        <div class="recpients-fields">
+                            <div class="recp-field">
+                                <input type="text" class="document-recipients-input" placeholder="Recipient Name"
+                                    list="document-recipients-suggestions" required>
+                            </div>
+                            <div class="recp-field">
+                                <input type="email" class="document-recipients-email" placeholder="Recipient Email"
+                                    required>
+                            </div>
+                            <div class="recp-field">
+                                <select class="document-recipients-action">
+                                    <option value="needs-to-sign">Needs to Sign</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="document-recipients-add-box">
+                            <button type="button" class="document-add-btn">+ Add Recipients</button>
+                        </div>
+                        <div class="document-recipients-order">
+                            <label><input type="checkbox"> Set signing order</label>
+                        </div>
+                        <div class="document-controls">
+                            <button type="button" class="document-prev-btn">Previous step</button>
+                            <button type="button" class="document-next-btn">Next</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Step 3: Add Fields -->
+        <div class="document-step document-step-3">
+            <div class="document-section document-section-3">
+                <h2 class="step3-title">Add Fields</h2>
+                <form id="document-form-step-3" class="document-form-step-3">
+                    <div class="document-fields-box step3-fields-box">
+                        <div class="step3-fields-header">
+                            <h3 class="step3-recipients-title">Recipients</h3>
+                            <div class="step3-recipient">
+                                <div class="step3-recipient-name">rashid</div>
+                                <div class="step3-recipient-email">rashidali.ww.786@gmail.com</div>
+                            </div>
+                        </div>
+                        <div class="step3-fields-controls">
+                            <h3 class="step3-fields-title">Fields</h3>
+                            <div class="step3-fields-list">
+                                <button type="button" class="step3-field-btn">Signature</button>
+                                <button type="button" class="step3-field-btn">Initials</button>
+                                <button type="button" class="step3-field-btn">Name</button>
+                                <button type="button" class="step3-field-btn">Email</button>
+                                <button type="button" class="step3-field-btn">Company</button>
+                                <button type="button" class="step3-field-btn">Title</button>
+                                <button type="button" class="step3-field-btn">Address</button>
+                                <button type="button" class="step3-field-btn">Date</button>
+                                <button type="button" class="step3-field-btn">Text</button>
+                                <button type="button" class="step3-field-btn">Checkbox</button>
+                                <button type="button" class="step3-field-btn">Attachment</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="document-controls step3-controls">
+                        <button type="button" class="document-prev-btn step3-prev-btn">Previous step</button>
+                        <button type="button" class="document-next-btn step3-next-btn">Next</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Step 4: Review & Send -->
+        <div class="document-step document-step-4">
+            <div class="document-section document-section-4">
+                <h2 class="document-step-title">Review and Send</h2>
+                <form id="document-form-step-4" class="document-form-step-4">
+                    <div class="document-review-container">
+                        <div class="document-message">
+                            <label for="document-name" class="document-label">Document Name *</label>
+                            <input type="text" id="document-name" class="document-input" required>
+                            <span class="characters-remaining">Characters remaining: 72</span>
+                        </div>
+                        <div class="document-email-message">
+                            <label for="email-message" class="document-label">Email Message (Optional)</label>
+                            <textarea id="email-message" class="document-textarea"></textarea>
+                            <span class="characters-remaining">Characters remaining: 512</span>
+                        </div>
+                        <div class="document-more-settings">
+                            <a href="#" class="more-settings-link">More Setting ></a>
+                        </div>
+                        <div class="document-controls">
+                            <button type="button" class="document-prev-btn">Previous step</button>
+                            <button type="submit" class="document-send-btn">Send</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="resources/js/app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,378 @@
+/* document page */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f8ff;
+    margin: 0;
+    padding: 0;
+}
+.signature-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0px 50px;
+    border-bottom: 1px solid;
+}
+.signature-header .document-steps {
+    display: flex;
+    justify-content: space-between;
+    width: 55%;
+}
+.document-container {
+    width: 100%;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 20px;
+}
+.document-step-1 ,.document-step-2{
+    max-width: 900px;
+    min-width: 900px;
+    margin: 0px auto;
+    overflow: hidden;
+    position: relative;
+}
+.document-step-1 #document-form-step-1 , .document-step-2 #document-form-step-2{
+    background: rgb(255, 255, 255);
+    box-shadow: rgba(9, 72, 117, 0.1) 0px 24px 42px;
+    border-radius: 12px;
+    width: 100%;
+    padding: 20px;
+}
+.document-section-1 , .document-section-2{
+    margin: 50px 100px;
+}
+.document-section h2{
+    text-align: left;
+}
+.recpients-fields{
+    display: flex;
+}
+.recpients-fields .recp-field{
+    width: auto;
+}
+.step3-title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.step3-fields-box {
+    border: 1px solid #e0e0e0;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: #fff;
+}
+
+.step3-fields-header {
+    margin-bottom: 20px;
+}
+
+.step3-recipients-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.step3-recipient {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    background-color: #f9f9f9;
+    border: 1px solid #e0e0e0;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+
+.step3-recipient-name,
+.step3-recipient-email {
+    font-size: 14px;
+}
+
+.step3-fields-controls {
+    margin-top: 20px;
+}
+
+.step3-fields-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.step3-fields-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.step3-field-btn {
+    padding: 10px 20px;
+    border: 1px solid #e0e0e0;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    cursor: pointer;
+}
+
+.step3-field-btn:hover {
+    background-color: #e0e0e0;
+}
+
+.step3-controls {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.step3-prev-btn,
+.step3-next-btn {
+    background-color: #2ecc71;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.step3-prev-btn {
+    background-color: #3498db;
+}
+
+.error {
+    border: 1px solid red;
+}
+
+.error-message {
+    color: red;
+    font-size: 0.8em;
+}
+.document-step-4 {
+    display: none;
+}
+
+.document-step-4.active {
+    display: block;
+}
+
+.document-section-4 {
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 5px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.document-step-title {
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.document-review-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.document-label {
+    font-size: 16px;
+    margin-bottom: 5px;
+    color: #666;
+}
+
+.document-input, .document-textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.document-textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.characters-remaining {
+    font-size: 12px;
+    color: #999;
+    margin-top: 5px;
+}
+
+.more-settings-link {
+    color: #007bff;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.more-settings-link:hover {
+    text-decoration: underline;
+}
+
+.document-controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.document-prev-btn, .document-send-btn {
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.document-prev-btn:hover, .document-send-btn:hover {
+    background-color: #0056b3;
+}
+
+
+.document-logo {
+    font-size: 24px;
+    color: #00aaff;
+}
+
+.document-user-info {
+    display: flex;
+    align-items: center;
+}
+
+.document-upgrade-btn {
+    background-color: #ff7e7e;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    margin-right: 15px;
+    cursor: pointer;
+}
+
+.document-user-name {
+    margin-right: 10px;
+}
+
+.document-user-icon {
+    background-color: #00aaff;
+    color: white;
+    border-radius: 50%;
+    padding: 10px;
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    font-size: 18px;
+}
+.drop-image{
+    position: relative;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    border: 2px dashed #e0e0e0;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+.seprater{
+    text-align: center;
+    margin: 20px 0;
+    position: relative;
+    color: #E2E8F0;
+    font-weight: bold;
+}
+.seprater::before{
+    width: 45%;
+    background-color: #E2E8F0;
+    position: absolute;
+    content: '';
+    height: 1px;
+    left: 0;
+    top: 10px;
+}
+.seprater::after{
+    width: 45%;
+    background-color: #E2E8F0;
+    position: absolute;
+    content: '';
+    height: 1px;
+    right: 0;
+    top: 10px;
+}
+.document-template-dropdown {
+    margin: 10px 0;
+}
+
+.document-template {
+    width: calc(100% - 30px);
+    padding: 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    width: 100%;
+}
+.document-file-name,
+.document-recipients-input,
+.document-recipients-email,
+.document-recipients-action {
+    width: calc(100% - 20px);
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+}
+
+
+
+
+
+.document-step-indicator {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.document-step-indicator.completed,
+.document-step-indicator.active {
+    border-bottom: 2px solid #00aaff;
+    font-weight: bold;
+}
+
+.document-choose-file-input {
+    display: none;
+}
+
+.document-choose-file-label {
+    display: inline-block;
+    background-color: #00aaff;
+    color: white;
+    padding: 10px 20px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+.document-google-drive-btn,
+.document-dropbox-btn,
+.document-onedrive-btn,
+.document-url-btn,
+.document-add-btn,
+.document-prev-btn,
+.document-next-btn {
+    background-color: #00aaff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+
+
+
+.document-controls {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+}
+
+.document-step {
+    display: none;
+}
+
+.document-step.active {
+    display: block;
+}
