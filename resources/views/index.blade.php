@@ -9,6 +9,11 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
 
     <title>Sign in & Sign up Form</title>
+    <style>
+        .text-danger{
+            color: #EA5455;
+        }
+    </style>
 </head>
 
 <body>
@@ -31,12 +36,16 @@
                     <h2 class="title">Sign in</h2>
                     <div class="input-field">
                         <i class="fas fa-user"></i>
-                        <input type="text" placeholder="Username" name="username" required />
-                    </div>
+                        <input type="text" placeholder="Username" name="username"  />
+                        
+                        </div>
+                    @error('username') <small class="text-danger">{{ $message }}</small> @enderror
+                    
                     <div class="input-field">
                         <i class="fas fa-lock"></i>
-                        <input type="password" placeholder="Password" name="password" required />
-                    </div>
+                        <input type="password" placeholder="Password" name="password"  />
+                        </div>
+                    @error('password') <small class="text-danger">{{ $message }}</small> @enderror
                     <input type="submit" value="Login" class="btn solid" />
                     <p class="social-text">Or Sign in with social platforms</p>
                     <div class="social-media">
@@ -59,20 +68,25 @@
                     <h2 class="title">Sign up</h2>
                     <div class="input-field">
                         <i class="fas fa-user"></i>
-                        <input type="text" placeholder="Username" name="username" required />
-                    </div>
+                        <input type="text" placeholder="Username" name="username"  />
+
+                        </div>
+                    @error('username') <small class="text-danger">{{ $message }}</small> @enderror
                     <div class="input-field">
                         <i class="fas fa-envelope"></i>
-                        <input type="email" placeholder="Email" name="email" required />
-                    </div>
+                        <input type="email" placeholder="Email" name="email"  />
+                        </div>
+                    @error('email') <small class="text-danger">{{ $message }}</small> @enderror
                     <div class="input-field">
                         <i class="fas fa-lock"></i>
-                        <input type="password" placeholder="Password" name="password" required />
-                    </div>
+                        <input type="password" placeholder="Password" name="password"  />
+                        </div>
+                    @error('password') <small class="text-danger">{{ $message }}</small> @enderror
                     <div class="input-field">
                         <i class="fas fa-lock"></i>
-                        <input type="password" placeholder="Confirm Password" name="password_confirmation" required />
-                    </div>
+                        <input type="password" placeholder="Confirm Password" name="password_confirmation"  />
+                        </div>
+                    @error('password_confirmation') <small class="text-danger">{{ $message }}</small> @enderror
                     <input type="submit" class="btn" value="Sign up" />
                     <p class="social-text">Or Sign up with social platforms</p>
                     <div class="social-media">
@@ -122,20 +136,27 @@
             </div>
         </div>
     </div>
-
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
-    <!-- Your custom JS -->
     <script src="{{ asset('assets/js/app.js') }}"></script>
     <script>
-        // Check if there are any error messages in the session
-        @if (session()->has('error'))
-            // Get the error message from the session
-            var errorMessage = "{{ session('error')['username'][0] }}";
-
-            // Show the error message using Toastr
-            toastr.error(errorMessage);
-        @endif
+            toastr.options = {
+            "progressBar" : true,
+            "closeButton" : true,
+    }
+    @if(Session::has('error'))
+        toastr.error("{{ session('error') }}")
+    @endif
+    </script>
+        <script>
+            toastr.options = {
+            "progressBar" : true,
+            "closeButton" : true,
+    }
+    @if(Session::has('success'))
+        toastr.success("{{ session('success') }}")
+    @endif
     </script>
 </body>
 

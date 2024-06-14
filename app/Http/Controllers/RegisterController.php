@@ -24,16 +24,13 @@ public function register(Request $request)
             'password' => bcrypt($validatedData['password']),
         ]);
 
-        // Display success message
-        Session::flash('success', 'User registered successfully');
+        return redirect()->back()->with('success' , 'Account register successfully!');
 
         return redirect()->back();
     } catch (ValidationException $e) {
-        // Display error messages
-        Session::flash('error', $e->validator->getMessageBag()->toArray());
-
-
-        return redirect()->back()->withErrors($e->validator->getMessageBag()->toArray());
+        $errorMessages = $e->validator->getMessageBag()->all();
+        $errorMessage = implode(', ', $errorMessages); 
+        return redirect()->back()->with('error', $errorMessage);
     }
 }
 
