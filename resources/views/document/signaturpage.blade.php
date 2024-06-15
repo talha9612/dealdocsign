@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/document.css') }}">
     <style>
-        .field-value{
+        .field-value {
             cursor: all-scroll;
         }
 
@@ -128,6 +128,11 @@
             padding: 0;
         }
 
+        #signature-preview {
+            padding-top: 5px;
+            margin: 5px;
+        }
+
         .step3-field-btn {
             display: block;
             margin-bottom: 5px;
@@ -168,7 +173,103 @@
             <div class="document-step-indicator document-step-indicator-4">4 Review & Send</div>
         </div>
         <div class="profile">
-            <div class="user-info">Muhammad Rashid <i class="fas fa-user-circle"></i></div>
+            <div class="user-info">{{ Auth::user()->username }} <i class="fas fa-user-circle"></i></div>
+        </div>
+    </div>
+    <div id="signature-popup" class="signature-popup" style="display:none;">
+        <span class="close-btn btn-success">&times;</span>
+
+        <div class="popup-content">
+
+            <div class="signature-tabs">
+                <button class="tab-btn active" onclick="openTab(event, 'tab-typed')"><i class="fas fa-keyboard"></i>
+                    Typed</button>
+                <button class="tab-btn" onclick="openTab(event, 'tab-drawn')"><i class="fas fa-pencil-alt"></i>
+                    Drawn</button>
+                <button class="tab-btn" onclick="openTab(event, 'tab-uploaded')"><i class="fas fa-upload"></i>
+                    Uploaded</button>
+            </div>
+            <div id="tab-typed" class="tab-content" style="display: block;">
+                <p>Create Signature</p>
+                <form id="signature-form" method="POST" action="/saveyped-signature">
+                    @csrf <!-- CSRF token for Laravel -->
+                    <div class="signature-container">
+                        <div class="left-section">
+                            <div>
+                                <label for="user-name">Name:</label>
+                                <input type="text" id="user-name" name="user_name" class="signature-input">
+                            </div>
+                            <div id="signature-preview" class="p-5 mt-5">
+                                @if (Auth::user()->create_sig)
+                                    <img src="{{ asset('signatures/' . Auth::user()->create_sig) }}"
+                                        alt="Signature Preview" class="img-fluid m-5">
+                                @endif
+                            </div>
+                        </div>
+                        <div class="right-section">
+                            <div>
+                                <label for="text-color">Text Color:</label>
+                                <input type="color" id="text-color" name="text_color" class="signature-input"
+                                    value="#000000">
+                            </div>
+                            <div>
+                                <label for="font-style">Font Style:</label>
+                                <select id="font-style" name="font_style" class="signature-input">
+                                    <option value="Times New Roman">Times New Roman</option>
+                                    <option value="Kaushan Script, cursive">Kaushan Script</option>
+                                    <option value="Luminari">Luminari</option>
+                                    <option value="Trattatello">Trattatello</option>
+                                    <!-- Add more cursive font options as needed -->
+                                </select>
+                            </div>
+                            <div>
+                                <label for="font-size">Font Size:</label>
+                                <input type="number" id="font-size" name="font_size" class="signature-input"
+                                    min="1" max="100" value="72">
+                            </div>
+                            <div>
+                                <label for="slope">Slope:</label>
+                                <input type="range" id="slope" name="slope" class="signature-input"
+                                    min="-20" max="20" value="0">
+                            </div>
+                            <input type="hidden" name="imageBase64" id="imageBase64">
+                        </div>
+                    </div>
+                    <button type="submit" id="apply-design">Submit</button>
+                    <button type="button" id="clear-design">Clear</button>
+                </form>
+            </div>
+
+            <div id="tab-drawn" class="tab-content">
+                <p>Draw Signature</p>
+                <div id="signature-preview" class="p-5">
+                    @if (Auth::user()->drawn_sig)
+                        <img src="{{ asset('signatures/' . Auth::user()->drawn_sig) }}" alt="Signature Preview"
+                            class="img-fluid mt-5 pt-5" id="signature-image">
+                        <a href="#" id="create-new-signature-link" class="mt-3 d-block">Create New </a>
+                    @endif
+                </div>
+
+                <canvas id="signature-pad" width="500" height="300"
+                    class="@if (Auth::user()->drawn_sig) hidden @endif">
+                </canvas>
+                <button id="save-signature-btn" class="@if (Auth::user()->drawn_sig) hidden @endif">Save
+                    Signature</button>
+
+                <br>
+                <form id="document-form-step-4" class="document-form-step-4" action="/getsig" method="POST">
+                    @csrf
+                    <!-- other form fields -->
+                    <input type="hidden" id="signature-data-url" name="signature_data_url">
+                    <button id="clear">Clear</button>
+                    <button id="save" type="submit">Save</button>
+
+                    <input type="hidden" id="signature-input">
+                </form>
+            </div>
+            <div id="tab-uploaded" class="tab-content">
+                <p>Upload Signature</p>
+            </div>
         </div>
     </div>
     <div class="document-container">
@@ -190,7 +291,8 @@
                         <h3>Upload Files</h3>
                         <div class="drop-image">
                             <p>Drop one or more files here or</p>
-                            <input type="file" id="document-choose-file" class="document-choose-file-input" required>
+                            <input type="file" id="document-choose-file" class="document-choose-file-input"
+                                required>
                             <label for="document-choose-file" class="document-choose-file-label">Choose File</label>
                         </div>
                         <input type="text" class="document-file-name" id="document-file-name"
@@ -204,97 +306,11 @@
         <!-- Step 2: Add Recipients -->
         <div class="document-step document-step-2">
             <div class="document-section document-section-2">
-                <div id="signature-popup" class="signature-popup">
-                    <div class="popup-content">
-                        <span class="close-btn">&times;</span>
-                        <div class="signature-tabs">
-                            <button class="tab-btn active" onclick="openTab(event, 'tab-typed')"><i
-                                    class="fas fa-keyboard"></i> Typed</button>
-                            <button class="tab-btn" onclick="openTab(event, 'tab-drawn')"><i
-                                    class="fas fa-pencil-alt"></i> Drawn</button>
-                            <button class="tab-btn" onclick="openTab(event, 'tab-uploaded')"><i
-                                    class="fas fa-upload"></i> Uploaded</button>
-                        </div>
-                        <div id="tab-typed" class="tab-content" style="display: block;">
-                            <p>Create Signature</p>
-                            <form id="signature-form" method="POST" action="/saveyped-signature">
-                                @csrf <!-- CSRF token for Laravel -->
-                                <div class="signature-container">
-                                    <div class="left-section">
-                                        <div>
-                                            <label for="user-name">Name:</label>
-                                            <input type="text" id="user-name" name="user_name"
-                                                class="signature-input">
-                                        </div>
-                                        <div id="signature-preview"></div>
-                                    </div>
-                                    <div class="right-section">
-                                        <div>
-                                            <label for="text-color">Text Color:</label>
-                                            <input type="color" id="text-color" name="text_color"
-                                                class="signature-input" value="#000000">
-                                        </div>
-                                        <div>
-                                            <label for="font-style">Font Style:</label>
-                                            <select id="font-style" name="font_style" class="signature-input">
-                                                <option value="Times new roman">Times new roman</option>
-                                                <option value="Kaushan Script, cursive">Kaushan Script</option>
-                                                <option value="Luminari">Luminari</option>
-                                                <option value="Trattatello">Trattatello</option>
-                                                <!-- Add more cursive font options as needed -->
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label for="font-size">Font Size:</label>
-                                            <input type="number" id="font-size" name="font_size"
-                                                class="signature-input" min="1" max="100" value="72">
-                                        </div>
-                                        <div>
-                                            <label for="slope">Slope:</label>
-                                            <input type="range" id="slope" name="slope"
-                                                class="signature-input" min="-20" max="20"
-                                                value="0">
-                                        </div>
-                                        <input type="hidden" name="imageBase64" id="imageBase64">
-                                    </div>
-                                </div>
-                                <button type="button" id="apply-design">Apply Design</button>
-                                <button type="button" id="clear-design">Clear</button>
-                                <button type="submit" id="save-signature">Save Signature</button>
-                                <!-- Changed to type="submit" for form submission -->
-                            </form>
-
-                        </div>
-
-
-
-
-                        <div id="tab-drawn" class="tab-content">
-                            <p>Draw Signature</p>
-                            <canvas id="signature-pad" width="500" height="300"></canvas>
-                            <br>
-                            <form id="document-form-step-4" class="document-form-step-4" action="/getsig"
-                                method="POST">
-                                @csrf
-                                <!-- other form fields -->
-                                <input type="hidden" id="signature-data-url" name="signature_data_url">
-                                <button id="clear">Clear</button>
-                                <button id="save" type="submit">Save</button>
-
-                                <input type="hidden" id="signature-input">
-                            </form>
-                        </div>
-                        <div id="tab-uploaded" class="tab-content">
-                            <p>Upload Signature</p>
-                        </div>
-                    </div>
-                </div>
-
 
                 <h2>Add Recipients</h2>
                 <form id="document-form-step-2" class="document-form-step-2">
                     <div class="document-recipients-box">
-                        <a id="add-sign-btn" class="add-sign-btn text-info mb-5">I'm only the signer</a>
+                        <a id="sign-add-btn" class="add-sign-btn text-info mb-5">I'm only the signer</a>
                         <br>
                         <div class="recpients-fields">
                             <div class="recp-field">
@@ -331,105 +347,115 @@
         <div class="document-step document-step-3">
             <div class="document-section document-section-3">
                 <h2 class="step3-title">Add Fields</h2>
-                <form id="document-form-step-3" class="document-form-step-3">
-                    <div class="document-fields-box step3-fields-box">
-                        <div class="step3-fields-header">
-                            <h3 class="step3-recipients-title">Recipients</h3>
-                            <div class="step3-recipient">
-                                <div class="step3-recipient-name">rashid</div>
-                                <div class="step3-recipient-email">rashidali.ww.786@gmail.com</div>
-                            </div>
+                <button id="add-signature-btn" class="add-signature-btn">Add Signature</button>
+            </div>
+            <form id="document-form-step-3" class="document-form-step-3">
+                <div class="document-fields-box step3-fields-box">
+                    <div class="step3-fields-header">
+                        <h3 class="step3-recipients-title">Recipients</h3>
+                        <div class="step3-recipient">
+                            <div class="step3-recfipient-name">rashid</div>
+                            <div class="step3-recipient-email">rashidali.ww.786@gmail.com</div>
                         </div>
-                        <div class="step3-right-menu">
-                            <div class="step3-fields-controls">
-                                <h6>Add Fields</h6>
-                                <div class="step3-fields-list">
-                                    <div class="draggable-input" draggable="true" ondragstart="drag(event)"
-                                        data-inputname="Name" data-inputtype="text">
-                                        <input type="text" class="field-value" placeholder="Name">
-                                    </div>
-                                    <div class="draggable-input" draggable="true" ondragstart="drag(event)"
-                                        data-inputname="Email" data-inputtype="email">
-                                        <input type="email" class="field-value" placeholder="Email">
-                                    </div>
-                                    <div class="draggable-input" draggable="true" ondragstart="drag(event)"
-                                        data-inputname="Company" data-inputtype="text">
-                                        <input type="text" class="field-value" placeholder="Company">
-                                    </div>
-                                    <div class="draggable-input" draggable="true" ondragstart="drag(event)"
-                                        data-inputname="Title" data-inputtype="text">
-                                        <input type="text" class="field-value" placeholder="Title">
-                                    </div>
-                                    <div class="draggable-input" draggable="true" ondragstart="drag(event)"
-                                        data-inputname="Address" data-inputtype="text">
-                                        <input type="text" class="field-value" placeholder="Address">
-                                    </div>
-                                    <div class="draggable-input" draggable="true" ondragstart="drag(event)"
-                                        data-inputname="Date" data-inputtype="date">
-                                        <input type="date" class="field-value" placeholder="Date">
-                                    </div>
-                                    <div class="draggable-input" draggable="true" ondragstart="drag(event)"
-                                        data-inputname="Text" data-inputtype="text">
-                                        <input type="text" class="field-value" placeholder="Text">
-                                    </div>
-                                    <div class="draggable-input" draggable="true" ondragstart="drag(event)"
-                                        data-inputname="Checkbox" data-inputtype="checkbox">
-                                        <input type="checkbox" class="field-value">
-                                    </div>
-                                    <div class="draggable-input" draggable="true" ondragstart="drag(event)"
-                                        data-inputname="Attachment" data-inputtype="url">
-                                        <input type="url" class="field-value" placeholder="Attachment">
-                                    </div>
+                    </div>
+                    <div class="step3-right-menu">
+                        <div class="step3-fields-controls">
+                            <h6>Add Fields</h6>
+                            <div class="step3-fields-list">
+                                <div class="draggable-input" draggable="true" ondragstart="drag(event)"
+                                    data-inputname="Name" data-inputtype="text">
+                                    <input type="text" class="field-value" placeholder="Name">
                                 </div>
+                                <div class="draggable-input" draggable="true" ondragstart="drag(event)"
+                                    data-inputname="Signature" data-inputtype="text">
+                                    <input type="text" class="field-value" placeholder="Signature"
+                                        id="">
+                                </div>
+                                <div class="draggable-input" draggable="true" ondragstart="drag(event)"
+                                    data-inputname="Email" data-inputtype="email">
+                                    <input type="email" class="field-value" placeholder="Email">
+                                </div>
+                                <div class="draggable-input" draggable="true" ondragstart="drag(event)"
+                                    data-inputname="Company" data-inputtype="text">
+                                    <input type="text" class="field-value" placeholder="Company">
+                                </div>
+                                <div class="draggable-input" draggable="true" ondragstart="drag(event)"
+                                    data-inputname="Title" data-inputtype="text">
+                                    <input type="text" class="field-value" placeholder="Title">
+                                </div>
+                                <div class="draggable-input" draggable="true" ondragstart="drag(event)"
+                                    data-inputname="Address" data-inputtype="text">
+                                    <input type="text" class="field-value" placeholder="Address">
+                                </div>
+                                <div class="draggable-input" draggable="true" ondragstart="drag(event)"
+                                    data-inputname="Date" data-inputtype="date">
+                                    <input type="date" class="field-value" placeholder="Date">
+                                </div>
+                                <div class="draggable-input" draggable="true" ondragstart="drag(event)"
+                                    data-inputname="Text" data-inputtype="text">
+                                    <input type="text" class="field-value" placeholder="Text">
+                                </div>
+                                <div class="draggable-input" draggable="true" ondragstart="drag(event)"
+                                    data-inputname="Checkbox" data-inputtype="checkbox">
+                                    <input type="checkbox" class="field-value">
+                                </div>
+                                <div class="draggable-input" draggable="true" ondragstart="drag(event)"
+                                    data-inputname="Attachment" data-inputtype="url">
+                                    <input type="url" class="field-value" placeholder="Attachment">
+                                </div>
+
+
                             </div>
                         </div>
-                        <div class="step3-file-preview" id="dragged-elements-container">
-                            <img id="chosen-file-image" src="#" alt="Selected File Preview"
-                                ondrop="drop(event)" ondragover="allowDrop(event)">
-                        </div>
                     </div>
-                    <div class="document-controls step3-controls">
-                        <button type="button" class="document-prev-btn step3-prev-btn">Previous step</button>
-                        <button type="button" class="document-next-btn step3-next-btn">Next</button>
+                    <div class="step3-file-preview" id="dragged-elements-container">
+                        <img id="chosen-file-image" src="#" alt="Selected File Preview" ondrop="drop(event)"
+                            ondragover="allowDrop(event)">
                     </div>
-                </form>
-            </div>
+                </div>
+                <div class="document-controls step3-controls">
+                    <button type="button" class="document-prev-btn step3-prev-btn">Previous step</button>
+                    <button type="button" class="document-next-btn step3-next-btn">Next</button>
+                </div>
+            </form>
         </div>
+    </div>
 
-        <!-- Step 4: Review & Send -->
-        <div class="document-step document-step-4">
-            <div class="document-section document-section-4">
-                <h2 class="document-step-title">Review and Send</h2>
-                <form id="document-form-step-4" class="document-form-step-4">
-                    <div class="document-review-container">
-                        <div class="document-message">
-                            <label for="document-name" class="document-label">Document Name *</label>
-                            <input type="text" id="document-name" class="document-input" required
-                                name="document-name">
-                            <span class="characters-remaining">Characters remaining: 72</span>
-                        </div>
-                        <div class="document-email-message">
-                            <label for="email-message" class="document-label">Email Message (Optional)</label>
-                            <textarea id="email-message" class="document-textarea" name="message"></textarea>
-                            <span class="characters-remaining">Characters remaining: 512</span>
-                        </div>
-                        <div class="document-more-settings">
-                            <a href="#" class="more-settings-link">More Setting ></a>
-                        </div>
-                        <div class="document-controls">
-                            <button type="button" class="document-prev-btn">Previous step</button>
-                            <button type="submit" class="document-send-btn">Send</button>
-                        </div>
+    <!-- Step 4: Review & Send -->
+    <div class="document-step document-step-4">
+        <div class="document-section document-section-4">
+            <h2 class="document-step-title">Review and Send</h2>
+            <form id="document-form-step-4" class="document-form-step-4">
+                <div class="document-review-container">
+                    <div class="document-message">
+                        <label for="document-name" class="document-label">Document Name *</label>
+                        <input type="text" id="document-name" class="document-input" required
+                            name="document-name">
+                        <span class="characters-remaining">Characters remaining: 72</span>
                     </div>
-                </form>
-            </div>
+                    <div class="document-email-message">
+                        <label for="email-message" class="document-label"> Message (Optional)</label>
+                        <textarea id="email-message" class="document-textarea" name="message"></textarea>
+                        <span class="characters-remaining">Characters remaining: 512</span>
+                    </div>
+                    <div class="document-more-settings">
+                        <a href="#" class="more-settings-link">More Setting ></a>
+                    </div>
+                    <div class="document-controls">
+                        <button type="button" class="document-prev-btn">Previous step</button>
+                        <button type="submit" class="document-send-btn">Send</button>
+                    </div>
+                </div>
+            </form>
         </div>
+    </div>
     </div>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.0.0/dist/html2canvas.min.js"></script>
 
     <script src="{{ asset('assets/js/app.js') }}"></script>
 
@@ -611,12 +637,24 @@
             });
         });
 
-        document.getElementById('add-sign-btn').onclick = function() {
-            document.getElementById('signature-popup').style.display = 'block';
-        }
+        document.addEventListener('DOMContentLoaded', function() {
+            var addSignBtn = document.getElementById('sign-add-btn');
+            var recipientsNameInput = document.querySelector('.document-recipients-input');
+            var recipientsEmailInput = document.querySelector('.document-recipients-email');
+
+            addSignBtn.addEventListener('click', function() {
+                // Set the value of the input field to the current authenticated user's username
+                recipientsEmailInput.value = "{{ Auth::user()->email }}";
+                recipientsNameInput.value = "{{ Auth::user()->username }}";
+            });
+        });
 
         document.querySelector('.close-btn').onclick = function() {
             document.getElementById('signature-popup').style.display = 'none';
+        }
+
+        document.querySelector('.add-signature-btn').onclick = function() {
+            document.getElementById('signature-popup').style.display = 'block';
         }
 
         function openTab(evt, tabName) {
@@ -730,94 +768,38 @@
                 input.addEventListener('input', updatePreview);
             });
 
-            $('#apply-design').on('click', function() {
-                html2canvas($('#signature-preview')[0]).then(function(canvas) {
-                    var imageData = canvas.toDataURL(); // Base64-encoded image data
-                    $('#imageBase64').val(imageData); // Set the value of the hidden input
-
-                    // Debugging logs
-                    console.log('Image data:', imageData);
-                    console.log('Hidden input value:', $('#imageBase64').val());
-
-                    // Optionally, submit the form here or continue debugging
-                    // $('#signature-form').submit();
-                });
-            });
-
-
-        });
-        $(document).ready(function() {
-            // Function to capture signature-preview as an image
             function captureSignature() {
-                html2canvas(document.getElementById('signature-preview')).then(function(canvas) {
-                    var imageData = canvas.toDataURL(); // Get the base64 encoded image data
-
-                    // Set the captured image data to the hidden input field
-                    $('#imageBase64').val(imageData);
+                html2canvas(signaturePreview).then(function(canvas) {
+                    var imageData = canvas.toDataURL(); // Base64-encoded image data
+                    document.getElementById('imageBase64').value =
+                        imageData; // Set the value of the hidden input
                 });
             }
-
-            // Apply Design button click event
-            $('#apply-design').click(function() {
-                // Code to apply design (e.g., update signature-preview)
-                // Example: Update signature-preview with applied design logic
-
-                // Call captureSignature function after applying design
-                captureSignature();
-            });
-
-            // Clear button click event
-            $('#clear-design').click(function() {
-                // Code to clear design (e.g., reset signature-preview)
-                $('#signature-preview').empty(); // Example: Clear signature-preview
-
-                // Clear image data from hidden input
-                $('#imageBase64').val('');
-            });
 
             // Form submission handling
-            $('#signature-form').submit(function(event) {
-                // Capture signature as image before form submission
+            document.getElementById('signature-form').addEventListener('submit', function(event) {
+                event.preventDefault(); // Prevent default form submission
                 captureSignature();
 
-                // Continue with form submission
-                // Optionally, you can handle form submission via AJAX as well
+                // Submit the form after capturing the signature
+                setTimeout(() => {
+                    this.submit();
+                }, 1000); // Give some time for the image to be captured
             });
         });
-        $(document).ready(function() {
-            // Function to extract CSRF token from meta tag
-            function getCSRFToken() {
-                return $('meta[name="csrf-token"]').attr('content');
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Function to show the signature popup
+            function showSignaturePopup() {
+                document.getElementById('signature-popup').style.display = 'block';
             }
 
-            // When the Send button is clicked
-            $('.document-send-btn').click(function() {
-                // Initialize empty object to store all form data
-                var formData = {};
-
-                // Loop through each form section and serialize its data
-                $('.document-form-step').each(function(index, element) {
-                    $.merge(formData, $(this).serializeArray());
-                });
-
-                // Add CSRF token to the formData object
-                formData._token = getCSRFToken();
-
-                // Send AJAX POST request
-                $.ajax({
-                    type: 'POST',
-                    url: '/testing',
-                    headers: {
-                        'X-CSRF-TOKEN': getCSRFToken() // Add CSRF token to headers
-                    },
-                    data: formData,
-                    success: function(response) {
-                        // Handle success response if needed
-                        console.log('Form data submitted successfully:', response);
-                    },
-                    error: function(xhr, status, error) {
-                        // Handle error response if needed
-                        console.error('Error submitting form:', error);
+            // Add dragstart event listener to the draggable signature input
+            document.querySelectorAll('.draggable-input').forEach(function(element) {
+                element.addEventListener('dragstart', function(event) {
+                    if (element.getAttribute('data-inputname') === 'Signature') {
+                        showSignaturePopup();
                     }
                 });
             });
@@ -825,6 +807,24 @@
     </script>
 
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const signatureImage = document.getElementById('signature-image');
+            const signaturePad = document.getElementById('signature-pad');
+            const createNewSignatureLink = document.getElementById('create-new-signature-link');
+            const saveSignatureBtn = document.getElementById('save-signature-btn');
+
+            if (createNewSignatureLink) {
+                createNewSignatureLink.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    signatureImage.classList.add('hidden');
+                    createNewSignatureLink.classList.add('hidden');
+                    signaturePad.classList.remove('hidden');
+                    saveSignatureBtn.classList.remove('hidden');
+                });
+            }
+        });
+    </script>
 </body>
 
 </html>

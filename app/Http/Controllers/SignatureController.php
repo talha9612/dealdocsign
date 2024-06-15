@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
-
+use Intervention\Image\ImageManagerStatic as Image;
+use Illuminate\Support\Facades\Auth;
 class SignatureController extends Controller
 {
     // public function store(Request $request)
@@ -53,40 +54,75 @@ class SignatureController extends Controller
         $fileName = 'signature_' . uniqid() . '.png';
         $filePath = public_path('signatures/' . $fileName);
         file_put_contents($filePath, base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $signatureDataUrl)));
+        $user = Auth::user();
+       $user->drawn_sig = $fileName;
+       $user->save();
         return redirect()->back()->with('success_message', 'Signature saved successfully!');
     }
 
-       public function savetyped(Request $request)
-    {
-        // Validate incoming request data
-        $validatedData = $request->validate([
-            'user_name' => 'required|string',
-            'text_color' => 'required|string',
-            'font_style' => 'required|string',
-            'font_size' => 'required|integer|min:1|max:100',
-            'slope' => 'required|integer|min:-20|max:20',
-        ]);
 
-          $imageData = $request->input('imageBase64');
-          dd($imageData);
+public function savetyped(Request $request)
+{
+    // Validate incoming request data
+    $validatedData = $request->validate([
+        'user_name' => 'required|string',
+        'text_color' => 'required|string',
+        'font_style' => 'required|string',
+        'font_size' => 'required|integer|min:1|max:100',
+        'slope' => 'required|integer|min:-20|max:20',
+        'imageBase64' => 'required|string', // Ensure imageBase64 is provided
+    ]);
+
+    $imageData = $request->input('imageBase64');
     $imageData = str_replace('data:image/png;base64,', '', $imageData);
     $imageData = str_replace(' ', '+', $imageData);
+    $decodedImage = base64_decode($imageData);
 
     $imageName = 'image_' . time() . '.png';
-    $path = public_path('images') . '/' . $imageName;
+    $directoryPath = public_path('signatures');
+
+    // Ensure the directory exists
+    if (!file_exists($directoryPath)) {
+        mkdir($directoryPath, 0777, true);
+    }
+
+    $filePath = $directoryPath . '/' . $imageName;
 
     try {
-        // Save the image to disk using File::put
-        File::put($path, base64_decode($imageData));
+        // Create image resource from decoded data
+        $image = imagecreatefromstring($decodedImage);
+
+        if (!$image) {
+            throw new \Exception('Failed to create image from string.');
+        }
+
+        // Allocate a color for transparency
+        $transparencyIndex = imagecolorallocatealpha($image, 0, 0, 0, 127);
+
+        // Set the transparency color as transparent
+        imagecolortransparent($image, $transparencyIndex);
+
+        // Save the image with transparency
+        imagesavealpha($image, true);
+
+        // Save the modified image to the target path
+        imagepng($image, $filePath);
+
+        // Free up memory
+        imagedestroy($image);
 
         // Optionally, you can save $imageName to the database
-
-        return redirect()->back()->with('success', 'Image saved successfully!');
+ $user = Auth::user();
+    $user->create_sig = $imageName;
+    $user->save();
+        return redirect()->back()->with('success', 'Image saved successfully without background!');
     } catch (\Exception $e) {
         // Handle any exceptions or errors
         return redirect()->back()->with('error', 'Failed to save image.');
     }
-    }
+}
+
+
     }
 
 
