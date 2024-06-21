@@ -18,10 +18,6 @@ class CreateUsersTable extends Migration
              $table->string('username')->unique();
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
-                        $table->string('drawn_sig')->nullable();
-
-                        $table->string('create_sig')->nullable();
-
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();

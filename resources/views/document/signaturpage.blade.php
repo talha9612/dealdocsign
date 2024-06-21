@@ -9,6 +9,93 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/document.css') }}">
     <style>
+        .close-button {
+            display: none;
+            font-size: 18px;
+            font-weight: bold;
+            color: black;
+            padding: 2px 5px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .close-button:hover {
+            color: red;
+        }
+
+        .imagesDrag {
+            cursor: all-scroll;
+        }
+
+        #signature-pad {
+            display: none;
+        }
+
+        #back-button {
+            display: none;
+        }
+
+        .btn {
+            background-color: #04AA6D;
+            border: none;
+            color: white;
+            padding: 7px 10px;
+            border-radius: 3px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: #007BFF;
+        }
+
+        #signature-popup {
+            overflow-y: auto;
+            max-height: auto;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 25px;
+            right: 0;
+            background-color: #f9f9f9;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 5px 0;
+            display: none;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px 20px;
+            font-size: 14px;
+            color: #333;
+            text-decoration: none;
+            display: block;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f0f0f0;
+            color: #337ab7;
+        }
+
+        .dropdown-item:active {
+            background-color: #337ab7;
+            color: #fff;
+        }
+
+        .popup-content {
+            margin-top: 5%;
+            margin-left: 30%;
+        }
+
         .field-value {
             cursor: all-scroll;
         }
@@ -177,9 +264,8 @@
         </div>
     </div>
     <div id="signature-popup" class="signature-popup" style="display:none;">
-        <span class="close-btn btn-success">&times;</span>
-
-        <div class="popup-content">
+        <span class="close-btn btn-success"></span>
+        <div class="popup-content scrollable-content">
 
             <div class="signature-tabs">
                 <button class="tab-btn active" onclick="openTab(event, 'tab-typed')"><i class="fas fa-keyboard"></i>
@@ -188,10 +274,50 @@
                     Drawn</button>
                 <button class="tab-btn" onclick="openTab(event, 'tab-uploaded')"><i class="fas fa-upload"></i>
                     Uploaded</button>
+                <span style="margin-left: 200px; margin-top: 20px; cursor: pointer;"
+                    onclick="closePopup()">&times;</span>
             </div>
             <div id="tab-typed" class="tab-content" style="display: block;">
                 <p>Create Signature</p>
-                <form id="signature-form" method="POST" action="/saveyped-signature">
+                <div id="signature-listing" style="display: flex; flex-wrap: wrap;">
+                    @php($selectedImages = null)
+                    @php($counters = 0)
+                    @forelse ($createSignatures as $createSign)
+                        @if (!empty($createSign->create_sig))
+                            @if ($counters % 2 == 0 && $counters != 0)
+                </div>
+                <div style="display: flex;">
+                    @endif
+                    <div id="imagess">
+                        <div class="" id="signature-image-container"
+                            style="border: 1px solid #CED4DA; border-radius: 4px; padding: 10px; margin: 10px; margin-left: -5px; position: relative;">
+                            <img src="{{ asset('signatures/' . $createSign->create_sig) }}" alt="Signature Preview"
+                                class="img-fluid m-5">
+                            <input type="radio" name="selected_images" value="{{ $createSign->create_sig }}"
+                                @if ($counters == 0) checked @endif
+                                style="float: left; margin-top: 10px; margin-right: 10px;">
+                            <div style="position: absolute; top: 10px; right: 10px; cursor: pointer;">
+                                <i class="fas fa-ellipsis-v" data-toggle="dropdown"></i>
+                                <div class="dropdown-menu">
+                                    <a class="dropdown-item" href="#">Edit</a>
+                                    <a class="dropdown-item delete-button" href="#"
+                                        data-image-id="{{ $createSign->create_sig }}">Delete</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @php($counters++)
+                    @endif
+                @empty
+                    <p>No signatures found</p>
+                    @endforelse
+                </div>
+                <button id="create-new-signature-btn">Create new Signature</button>
+                <button id="back-btn" style="display: none;">Back</button>
+                <button id="save-signature-btns" style="float: right;" class="btn btn-primary">Sign
+                    Now</button>
+                <form id="signature-form" style="display: none;" method="POST" action="/saveyped-signature"
+                    style="display: block;">
                     @csrf <!-- CSRF token for Laravel -->
                     <div class="signature-container">
                         <div class="left-section">
@@ -199,12 +325,7 @@
                                 <label for="user-name">Name:</label>
                                 <input type="text" id="user-name" name="user_name" class="signature-input">
                             </div>
-                            <div id="signature-preview" class="p-5 mt-5">
-                                @if (Auth::user()->create_sig)
-                                    <img src="{{ asset('signatures/' . Auth::user()->create_sig) }}"
-                                        alt="Signature Preview" class="img-fluid m-5">
-                                @endif
-                            </div>
+                            <div id="signature-preview" class="p-5 mt-5"></div>
                         </div>
                         <div class="right-section">
                             <div>
@@ -238,34 +359,73 @@
                     <button type="submit" id="apply-design">Submit</button>
                     <button type="button" id="clear-design">Clear</button>
                 </form>
+
             </div>
 
             <div id="tab-drawn" class="tab-content">
                 <p>Draw Signature</p>
                 <div id="signature-preview" class="p-5">
-                    @if (Auth::user()->drawn_sig)
+                    {{-- @if (Auth::user()->drawn_sig)
                         <img src="{{ asset('signatures/' . Auth::user()->drawn_sig) }}" alt="Signature Preview"
                             class="img-fluid mt-5 pt-5" id="signature-image">
                         <a href="#" id="create-new-signature-link" class="mt-3 d-block">Create New </a>
-                    @endif
+                    @endif --}}
+                    <div>
+                        <div style="display: flex; flex-wrap: wrap;" id="signature-list">
+                            @php($selectedImage = null)
+                            @php($counter = 0)
+                            @forelse ($drawSignatures as $drawSign)
+                                @if (!empty($drawSign->drawn_sig))
+                                    @if ($counter % 2 == 0 && $counter != 0)
+                        </div>
+                        <div style="display: flex;">
+                            @endif
+                            <div
+                                style="border: 1px solid #CED4DA; border-radius: 4px; padding: 10px; margin: 10px; margin-left: -5px; position: relative;">
+                                <input type="radio" name="selected_image" value="{{ $drawSign->drawn_sig }}"
+                                    @if ($counter == 0) checked @endif
+                                    style="margin-top: 10px; margin-right: 10px;">
+                                <img height="100px" src="{{ asset('signatures/' . $drawSign->drawn_sig) }}"
+                                    alt="" class="img-fluid mt-5 pt-5">
+                                <div style="position: absolute; top: 10px; right: 10px; cursor: pointer;">
+                                    <i class="fas fa-ellipsis-v" data-toggle="dropdown"></i>
+                                    <div class="dropdown-menu">
+                                        <a class="dropdown-item" href="#">Edit</a>
+                                        <a class="dropdown-item delete-btn" href="#"
+                                            data-image="{{ $drawSign->drawn_sig }}">Delete</a>
+                                    </div>
+                                </div>
+                            </div>
+                            @php($counter++)
+                            @endif
+                        @empty
+                            <div style="padding: 10px;">
+                                <small>No signature found</small>
+                            </div>
+                            @endforelse
+                        </div>
+
+                        <button id="create-new-signature-button">Create New Signature</button>
+                        <button id="back-button" style="display: none;">Back</button>
+
+                        <canvas id="signature-pad" width="500" height="300" style="display: none;"></canvas>
+
+                        <form id="document-form-step-4" class="document-form-step-4" action="/getsig" method="POST"
+                            style="display: none;">
+                            @csrf
+                            <!-- other form fields -->
+                            <input type="hidden" id="signature-data-url" name="signature_data_url">
+                            <button id="clear" class="btn btn-primary"
+                                style="display: none;">Clear</button>&nbsp;
+                            <button id="save" class="btn btn-primary" type="submit"
+                                style="display: none;">Save</button>
+                            <input type="hidden" id="signature-input">
+                        </form>
+
+                        <button id="save-signature-btn" style="float: right;" class="btn btn-primary">Sign
+                            Now</button>
+                    </div>
                 </div>
-
-                <canvas id="signature-pad" width="500" height="300"
-                    class="@if (Auth::user()->drawn_sig) hidden @endif">
-                </canvas>
-                <button id="save-signature-btn" class="@if (Auth::user()->drawn_sig) hidden @endif">Save
-                    Signature</button>
-
-                <br>
-                <form id="document-form-step-4" class="document-form-step-4" action="/getsig" method="POST">
-                    @csrf
-                    <!-- other form fields -->
-                    <input type="hidden" id="signature-data-url" name="signature_data_url">
-                    <button id="clear">Clear</button>
-                    <button id="save" type="submit">Save</button>
-
-                    <input type="hidden" id="signature-input">
-                </form>
             </div>
             <div id="tab-uploaded" class="tab-content">
                 <p>Upload Signature</p>
@@ -347,7 +507,6 @@
         <div class="document-step document-step-3">
             <div class="document-section document-section-3">
                 <h2 class="step3-title">Add Fields</h2>
-                <button id="add-signature-btn" class="add-signature-btn">Add Signature</button>
             </div>
             <form id="document-form-step-3" class="document-form-step-3">
                 <div class="document-fields-box step3-fields-box">
@@ -361,6 +520,7 @@
                     <div class="step3-right-menu">
                         <div class="step3-fields-controls">
                             <h6>Add Fields</h6>
+                            <div id="signature-input-area"></div>
                             <div class="step3-fields-list">
                                 <div class="draggable-input" draggable="true" ondragstart="drag(event)"
                                     data-inputname="Name" data-inputtype="text">
@@ -450,7 +610,7 @@
         </div>
     </div>
     </div>
-
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
@@ -535,35 +695,166 @@
             var inputName = event.dataTransfer.getData("inputName");
             var inputType = event.dataTransfer.getData("inputType");
 
-            var newInput = document.createElement('INPUT');
-            newInput.type = inputType;
-            newInput.className = 'field-value';
-            newInput.placeholder = inputName;
+            if (inputName === 'Signature') {
+                var x = event.clientX;
+                var y = event.clientY;
 
-            var inputWrapper = document.createElement('DIV');
-            inputWrapper.className = 'input-wrapper';
-            inputWrapper.appendChild(newInput);
+                var signatureDiv = document.createElement('div');
+                signatureDiv.style.position = 'absolute';
+                signatureDiv.style.left = x + 'px';
+                signatureDiv.style.top = y + 'px';
+                signatureDiv.style.backgroundImage = 'url("/signatures/' + selectedImage + '")';
+                signatureDiv.style.backgroundSize = 'contain';
+                signatureDiv.style.backgroundRepeat = 'no-repeat';
+                signatureDiv.style.width = '100px';
+                signatureDiv.style.height = '50px';
 
-            var closeBtn = document.createElement('SPAN');
-            closeBtn.className = 'close-btn';
-            closeBtn.onclick = function() {
-                inputWrapper.parentNode.removeChild(inputWrapper);
-            };
-            inputWrapper.appendChild(closeBtn);
+                makeDraggable(signatureDiv);
 
-            inputWrapper.style.position = 'absolute';
-            inputWrapper.style.left = event.clientX + 'px';
-            inputWrapper.style.top = event.clientY + 'px';
+                var draggedElementsContainer = document.getElementById('dragged-elements-container');
+                draggedElementsContainer.appendChild(signatureDiv);
 
-            var draggedElementsContainer = document.getElementById('dragged-elements-container');
-            draggedElementsContainer.appendChild(inputWrapper);
+                var signatureInput = document.querySelector('input[name="selected_images"]:checked');
+                signatureInput.parentNode.removeChild(signatureInput);
+            } else {
+                var newInput = document.createElement('INPUT');
+                newInput.type = inputType;
+                newInput.className = 'field-value';
+                newInput.placeholder = inputName;
 
-            makeDraggable(inputWrapper);
+                var inputWrapper = document.createElement('DIV');
+                inputWrapper.className = 'input-wrapper';
+                inputWrapper.appendChild(newInput);
+
+                var closeBtn = document.createElement('SPAN');
+                closeBtn.className = 'close-btn';
+                closeBtn.onclick = function() {
+                    inputWrapper.parentNode.removeChild(inputWrapper);
+                };
+                inputWrapper.appendChild(closeBtn);
+
+                inputWrapper.style.position = 'absolute';
+                inputWrapper.style.left = event.clientX + 'px';
+                inputWrapper.style.top = event.clientY + 'px';
+
+                makeDraggable(inputWrapper);
+
+                var draggedElementsContainer = document.getElementById('dragged-elements-container');
+                draggedElementsContainer.appendChild(inputWrapper);
+            }
         }
+
+        document.getElementById('save-signature-btns').addEventListener('click', function(event) {
+            var selectedImage = document.querySelector('input[name="selected_images"]:checked').value;
+
+            if (selectedImage) {
+                var x = event.clientX;
+                var y = event.clientY;
+
+                var img = document.createElement('div');
+                img.className = 'imagesDrag';
+                img.style.position = 'absolute';
+                img.style.left = x + 'px';
+                img.style.top = y + 'px';
+                img.style.backgroundImage = 'url("/signatures/' + selectedImage + '")';
+                img.style.backgroundSize = 'contain';
+                img.style.backgroundRepeat = 'no-repeat';
+                img.style.width = '100px';
+                img.style.height = '50px';
+
+                var closeButton = document.createElement('div');
+                closeButton.className = 'close-button';
+                closeButton.innerHTML = '×';
+                closeButton.style.position = 'absolute';
+                closeButton.style.top = '0px';
+                closeButton.style.right = '0px';
+                closeButton.style.cursor = 'pointer';
+
+                closeButton.addEventListener('click', function() {
+                    img.parentNode.removeChild(img);
+                });
+
+                img.addEventListener('mouseover', function() {
+                    closeButton.style.display = 'block';
+                });
+
+                img.addEventListener('mouseout', function() {
+                    closeButton.style.display = 'none';
+                });
+
+                img.appendChild(closeButton);
+
+                makeDraggable(img);
+
+                var draggedElementsContainer = document.getElementById('dragged-elements-container');
+                draggedElementsContainer.appendChild(img);
+
+                document.getElementById('signature-popup').style.display = 'none';
+            } else {
+                alert('Please select an image to sign');
+            }
+        });
+
+        document.getElementById('save-signature-btn').addEventListener('click', function(event) {
+            var selectedImage = document.querySelector('input[name="selected_image"]:checked').value;
+
+            if (selectedImage) {
+                var x = event.clientX;
+                var y = event.clientY;
+
+                var img = document.createElement('div');
+                img.className = 'imagesDrag';
+                img.style.position = 'absolute';
+                img.style.left = x + 'px';
+                img.style.top = y + 'px';
+                img.style.backgroundImage = 'url("/signatures/' + selectedImage + '")';
+                img.style.backgroundSize = 'contain';
+                img.style.backgroundRepeat = 'no-repeat';
+                img.style.width = '100px';
+                img.style.height = '50px';
+
+                var closeButton = document.createElement('div');
+                closeButton.className = 'close-button';
+                closeButton.innerHTML = '×';
+                closeButton.style.position = 'absolute';
+                closeButton.style.top = '0px';
+                closeButton.style.right = '0px';
+                closeButton.style.cursor = 'pointer';
+
+                closeButton.addEventListener('click', function() {
+                    img.parentNode.removeChild(img);
+                });
+
+                img.addEventListener('mouseover', function() {
+                    closeButton.style.display = 'block';
+                });
+
+                img.addEventListener('mouseout', function() {
+                    closeButton.style.display = 'none';
+                });
+
+                img.appendChild(closeButton);
+
+                makeDraggable(img);
+
+                var draggedElementsContainer = document.getElementById('dragged-elements-container');
+                draggedElementsContainer.appendChild(img);
+
+                document.getElementById('signature-popup').style.display = 'none';
+            } else {
+                alert('Please select an image to sign');
+            }
+        });
+
+
 
         function makeDraggable(element) {
             var isDragging = false;
             var offsetX, offsetY;
+            var containerRect;
+
+            var container = document.getElementById('chosen-file-image');
+            containerRect = container.getBoundingClientRect();
 
             element.addEventListener('mousedown', function(e) {
                 isDragging = true;
@@ -575,8 +866,14 @@
 
             function onMouseMove(e) {
                 if (isDragging) {
-                    element.style.left = e.clientX - offsetX + 'px';
-                    element.style.top = e.clientY - offsetY + 'px';
+                    var newX = e.clientX - offsetX;
+                    var newY = e.clientY - offsetY;
+
+                    newX = Math.max(containerRect.left, Math.min(newX, containerRect.right - element.offsetWidth));
+                    newY = Math.max(containerRect.top, Math.min(newY, containerRect.bottom - element.offsetHeight));
+
+                    element.style.left = newX + 'px';
+                    element.style.top = newY + 'px';
                 }
             }
 
@@ -637,25 +934,7 @@
             });
         });
 
-        document.addEventListener('DOMContentLoaded', function() {
-            var addSignBtn = document.getElementById('sign-add-btn');
-            var recipientsNameInput = document.querySelector('.document-recipients-input');
-            var recipientsEmailInput = document.querySelector('.document-recipients-email');
 
-            addSignBtn.addEventListener('click', function() {
-                // Set the value of the input field to the current authenticated user's username
-                recipientsEmailInput.value = "{{ Auth::user()->email }}";
-                recipientsNameInput.value = "{{ Auth::user()->username }}";
-            });
-        });
-
-        document.querySelector('.close-btn').onclick = function() {
-            document.getElementById('signature-popup').style.display = 'none';
-        }
-
-        document.querySelector('.add-signature-btn').onclick = function() {
-            document.getElementById('signature-popup').style.display = 'block';
-        }
 
         function openTab(evt, tabName) {
             var i, tabContent, tabBtns;
@@ -797,7 +1076,7 @@
 
             // Add dragstart event listener to the draggable signature input
             document.querySelectorAll('.draggable-input').forEach(function(element) {
-                element.addEventListener('dragstart', function(event) {
+                element.addEventListener('dragend', function(event) {
                     if (element.getAttribute('data-inputname') === 'Signature') {
                         showSignaturePopup();
                     }
@@ -823,6 +1102,125 @@
                     saveSignatureBtn.classList.remove('hidden');
                 });
             }
+        })
+    </script>
+    <script>
+        $(document).ready(function() {
+            $('.fas.fa-ellipsis-v').on('click', function() {
+                $(this).next('.dropdown-menu').toggleClass('show');
+            });
+        });
+    </script>
+    <script>
+        $(document).ready(function() {
+            $('.delete-btn').on('click', function(e) {
+                e.preventDefault();
+                var image = $(this).data('image');
+                var confirmDelete = confirm("Are you sure you want to delete this image?");
+                if (confirmDelete) {
+                    $.ajax({
+                        type: 'POST',
+                        url: '{{ route('delete-image') }}',
+                        data: {
+                            '_token': '{{ csrf_token() }}',
+                            'image': image
+                        },
+                        success: function(data) {
+                            if (data.success) {
+                                $(`img[src*="${image}"]`).parent().remove();
+                                alert('Image deleted successfully!');
+                            } else {
+                                alert('Error deleting image');
+                            }
+                        }
+                    });
+                }
+            });
+        });
+
+        const signatureList = document.getElementById('signature-list');
+        const canvas = document.getElementById('signature-pad');
+        const createNewSignatureButton = document.getElementById('create-new-signature-button');
+        const backButton = document.getElementById('back-button');
+        const form = document.getElementById('document-form-step-4');
+        const signNowButton = document.getElementById('save-signature-btn');
+        const clearButton = document.getElementById('clear');
+        const saveButton = document.getElementById('save');
+
+        createNewSignatureButton.addEventListener('click', () => {
+            signatureList.style.display = 'none';
+            canvas.style.display = 'block';
+            createNewSignatureButton.style.display = 'none';
+            backButton.style.display = 'block';
+            form.style.display = 'block';
+            signNowButton.style.display = 'none';
+            clearButton.style.display = 'block';
+            saveButton.style.display = 'block';
+        });
+
+        backButton.addEventListener('click', () => {
+            signatureList.style.display = 'flex';
+            canvas.style.display = 'none';
+            createNewSignatureButton.style.display = 'block';
+            backButton.style.display = 'none';
+            form.style.display = 'none';
+            signNowButton.style.display = 'block';
+            clearButton.style.display = 'none';
+            saveButton.style.display = 'none';
+        });
+
+        function closePopup() {
+            document.getElementById("signature-popup").style.display = "none";
+        }
+        $(document).ready(function() {
+            $('.delete-button').on('click', function(e) {
+                e.preventDefault();
+                var imageId = $(this).data('image-id');
+                var confirmDelete = confirm('Are you sure you want to delete this image?');
+                if (confirmDelete) {
+                    $.ajax({
+                        type: 'POST',
+                        url: '{{ route('image-delete') }}',
+                        data: {
+                            '_token': '{{ csrf_token() }}',
+                            'image_id': imageId
+                        },
+                        success: function(data) {
+                            if (data.success) {
+                                $('#imagess').remove();
+                                alert('Image deleted successfully!');
+                            } else {
+                                alert('Error deleting image!');
+                            }
+                        }
+                    });
+                }
+            });
+        });
+
+        const createNewSignatureBtn = document.getElementById('create-new-signature-btn');
+
+        const signatureForm = document.getElementById('signature-form');
+
+        const backBtn = document.getElementById('back-btn');
+        const signNowBtn = document.getElementById('save-signature-btns');
+        const signatureImageContainer = document.getElementById('signature-image-container');
+
+        createNewSignatureBtn.addEventListener('click', () => {
+            if (signatureImageContainer) signatureImageContainer.style.display = 'none';
+            if (createNewSignatureBtn) createNewSignatureBtn.style.display = 'none';
+            if (signNowBtn) signNowBtn.style.display = 'none';
+            if (signatureForm) signatureForm.style.display = 'block';
+            if (backBtn) backBtn.style.display = 'block';
+        });
+
+        backBtn.addEventListener('click', () => {
+            signatureForm.style.display = 'none';
+            backBtn.style.display = 'none';
+
+            signatureImageContainer.style.display = 'block';
+            createNewSignatureBtn.style.display = 'block';
+            signNowBtn.style.display = 'block';
         });
     </script>
 </body>

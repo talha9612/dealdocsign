@@ -34,6 +34,8 @@ Route::prefix('user')->group(function () {
     Route::post('/testing', [SignatureController::class, 'handleRequest'])->name('handleRequest');
      Route::post('/getsig', [SignatureController::class, 'getsig'])->name('getsig');
      Route::post('/saveyped-signature', [SignatureController::class, 'savetyped'])->name('save.signature');
+     Route::post('/delete-image', [SignatureController::class , 'deleteImage'])->name('delete-image');
+    Route::post('image-delete', [SignatureController::class , 'imageDelete'])->name('image-delete');
 Route::prefix('document')->group(function () {
     Route::get('/add-signature', [HomeController::class, 'signaturepage'])->name('add.signature');
 });

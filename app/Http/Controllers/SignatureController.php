@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\ImageManagerStatic as Image;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Signature;
+
 class SignatureController extends Controller
 {
     // public function store(Request $request)
@@ -54,7 +56,8 @@ class SignatureController extends Controller
         $fileName = 'signature_' . uniqid() . '.png';
         $filePath = public_path('signatures/' . $fileName);
         file_put_contents($filePath, base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $signatureDataUrl)));
-        $user = Auth::user();
+        $user = new Signature();
+       $user->user_id = auth()->user()->id;
        $user->drawn_sig = $fileName;
        $user->save();
         return redirect()->back()->with('success_message', 'Signature saved successfully!');
@@ -112,7 +115,8 @@ public function savetyped(Request $request)
         imagedestroy($image);
 
         // Optionally, you can save $imageName to the database
- $user = Auth::user();
+        $user = new Signature();
+        $user->user_id = auth()->user()->id;
     $user->create_sig = $imageName;
     $user->save();
         return redirect()->back()->with('success', 'Image saved successfully without background!');
@@ -122,6 +126,36 @@ public function savetyped(Request $request)
     }
 }
 
+public function deleteImage(Request $request)
+{
+    $image = $request->input('image');
+
+    $filePath = public_path('signatures/'. $image);
+    if (File::exists($filePath)) {
+        File::delete($filePath);
+    }
+    Signature::where('drawn_sig', $image)->delete();
+    return response()->json(['success' => true]);
+}
+
+
+
+public function imageDelete(Request $request)
+{
+    $imageId = $request->input('image_id');
+    $signature = Signature::where('create_sig', $imageId)->first();
+
+    if ($signature) {
+        $filePath = public_path('signatures/' . $imageId);
+        if (File::exists($filePath)) {
+            File::delete($filePath);
+        }
+        $signature->delete();
+        return response()->json(['success' => true]);
+    } else {
+        return response()->json(['success' => false, 'message' => 'Image not found']);
+    }
+}
 
     }
 
