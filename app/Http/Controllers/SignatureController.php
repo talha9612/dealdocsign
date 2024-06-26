@@ -8,13 +8,15 @@ use Illuminate\Support\Facades\Storage;
 use Intervention\Image\ImageManagerStatic as Image;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Signature;
+use App\Models\Document;
+
 
 class SignatureController extends Controller
 {
     // public function store(Request $request)
     // {
     //     $image = $request->input('image');
-       
+
     //     $image = str_replace('data:image/png;base64,', '', $image);
     //     $image = str_replace(' ', '+', $image);
     //     $imageName = uniqid() . '.png';
@@ -27,19 +29,31 @@ class SignatureController extends Controller
 
     //     return response()->json(['success' => 'Signature saved successfully!']);
     // }
-    
- public function handleRequest(Request $request)
+
+    public function handleRequest(Request $request)
     {
+        $data = $request->all();
+        $base64Image = $request->input('chosen_file_image');
 
-    $data = $request->all();
-    $base64Image = $request->input('chosen_file_image');
+        $extension = explode('/', mime_content_type($base64Image))[1];
+        $filename = 'image_' . time() . '.' . $extension;
+        $decodedImage = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
 
-    $extension = explode('/', mime_content_type($base64Image))[1];
-    $filename = 'image_' . time() . '.' . $extension;
-    $decodedImage = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
+        // Store the image using Laravel Storage facade
+        Storage::disk('public')->put('files/' . $filename, $decodedImage);
 
-    // Store the image using Laravel Storage facade
-    Storage::disk('public')->put('files/' . $filename, $decodedImage);
+        // Save the fields in the documents table
+        $document = new Document();
+        $document->user_id = auth()->user()->id;
+        $document->document_name = $request->input('document_name');
+        $document->draggable_inputs = json_encode($request->input('draggable_inputs'));
+        $document->resep_email = json_encode($request->input('resep_email'));
+        $document->resep_name = json_encode($request->input('resep_name'));
+        $document->chosen_file_image = $filename; // save the filename instead of the base64 image
+        $document->message = $request->input('message');
+        $document->status = 'completed';
+        $document->save();
+
         return response()->json([
             'success' => true,
             'data' => $data,
@@ -157,7 +171,8 @@ public function imageDelete(Request $request)
     }
 }
 
-    }
+
+}
 
 
 

@@ -1,10 +1,14 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\RegisterController;
-use App\Http\Controllers\LoginController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\ProviderController;
+use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SignatureController;
+use Illuminate\Support\Facades\Route;
+
+
 
 /*
 |--------------------------------------------------------------------------
@@ -36,6 +40,16 @@ Route::prefix('user')->group(function () {
      Route::post('/saveyped-signature', [SignatureController::class, 'savetyped'])->name('save.signature');
      Route::post('/delete-image', [SignatureController::class , 'deleteImage'])->name('delete-image');
     Route::post('image-delete', [SignatureController::class , 'imageDelete'])->name('image-delete');
+
+    Route::get('document' , [DocumentController::class , 'index'])->name('document.index');
+    Route::get('document-view/{id}' , [DocumentController::class , 'view'])->name('document.view');
+    Route::get('document/download/{id}', [DocumentController::class , 'download'])->name('document.download');
+    Route::get('document/delete/{id}', [DocumentController::class , 'delete'])->name('document.delete');
 Route::prefix('document')->group(function () {
     Route::get('/add-signature', [HomeController::class, 'signaturepage'])->name('add.signature');
 });
+
+
+//Socail Login
+Route::get('/auth/{provider}/redirect',[ProviderController::class , 'redirect']);
+Route::get('/auth/{provider}/callback-url',[ProviderController::class , 'callback']);
