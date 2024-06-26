@@ -279,38 +279,8 @@
             </div>
             <div id="tab-typed" class="tab-content" style="display: block;">
                 <p>Create Signature</p>
-                <div id="signature-listing" style="display: flex; flex-wrap: wrap;">
-                    @php($selectedImages = null)
-                    @php($counters = 0)
-                    @forelse ($createSignatures as $createSign)
-                        @if (!empty($createSign->create_sig))
-                            @if ($counters % 2 == 0 && $counters != 0)
-                </div>
-                <div style="display: flex;">
-                    @endif
-                    <div id="imagess">
-                        <div class="" id="signature-image-container"
-                            style="border: 1px solid #CED4DA; border-radius: 4px; padding: 10px; margin: 10px; margin-left: -5px; position: relative;">
-                            <img src="{{ asset('signatures/' . $createSign->create_sig) }}" alt="Signature Preview"
-                                class="img-fluid m-5">
-                            <input type="radio" name="selected_images" value="{{ $createSign->create_sig }}"
-                                @if ($counters == 0) checked @endif
-                                style="float: left; margin-top: 10px; margin-right: 10px;">
-                            <div style="position: absolute; top: 10px; right: 10px; cursor: pointer;">
-                                <i class="fas fa-ellipsis-v" data-toggle="dropdown"></i>
-                                <div class="dropdown-menu">
-                                    <a class="dropdown-item" href="#">Edit</a>
-                                    <a class="dropdown-item delete-button" href="#"
-                                        data-image-id="{{ $createSign->create_sig }}">Delete</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    @php($counters++)
-                    @endif
-                @empty
-                    <p>No signatures found</p>
-                    @endforelse
+                <div class="helloWorld" id="signature-listing" style="display: flex; flex-wrap: wrap;">
+                  @include('ajax.singature-input')
                 </div>
                 <button id="create-new-signature-btn">Create new Signature</button>
                 <button id="back-btn" style="display: none;">Back</button>
@@ -372,37 +342,7 @@
                     @endif --}}
                     <div>
                         <div style="display: flex; flex-wrap: wrap;" id="signature-list">
-                            @php($selectedImage = null)
-                            @php($counter = 0)
-                            @forelse ($drawSignatures as $drawSign)
-                                @if (!empty($drawSign->drawn_sig))
-                                    @if ($counter % 2 == 0 && $counter != 0)
-                        </div>
-                        <div style="display: flex;">
-                            @endif
-                            <div
-                                style="border: 1px solid #CED4DA; border-radius: 4px; padding: 10px; margin: 10px; margin-left: -5px; position: relative;">
-                                <input type="radio" name="selected_image" value="{{ $drawSign->drawn_sig }}"
-                                    @if ($counter == 0) checked @endif
-                                    style="margin-top: 10px; margin-right: 10px;">
-                                <img height="100px" src="{{ asset('signatures/' . $drawSign->drawn_sig) }}"
-                                    alt="" class="img-fluid mt-5 pt-5">
-                                <div style="position: absolute; top: 10px; right: 10px; cursor: pointer;">
-                                    <i class="fas fa-ellipsis-v" data-toggle="dropdown"></i>
-                                    <div class="dropdown-menu">
-                                        <a class="dropdown-item" href="#">Edit</a>
-                                        <a class="dropdown-item delete-btn" href="#"
-                                            data-image="{{ $drawSign->drawn_sig }}">Delete</a>
-                                    </div>
-                                </div>
-                            </div>
-                            @php($counter++)
-                            @endif
-                        @empty
-                            <div style="padding: 10px;">
-                                <small>No signature found</small>
-                            </div>
-                            @endforelse
+                            @include('ajax.create-signature')
                         </div>
 
                         <button id="create-new-signature-button">Create New Signature</button>
@@ -475,17 +415,18 @@
                         <div class="recpients-fields">
                             <div class="recp-field">
                                 <input type="text" class="document-recipients-input" placeholder="Recipient Name"
-                                    list="document-recipients-suggestions" name="resep_name">
+                                    list="document-recipients-suggestions" name="resep_name[]">
                             </div>
                             <div class="recp-field">
                                 <input type="email" class="document-recipients-email" placeholder="Recipient Email"
-                                    required name="resep_email">
+                                    required name="resep_email[]">
                             </div>
                             <div class="recp-field">
                                 <select class="document-recipients-action">
                                     <option value="needs-to-sign">Needs to Sign</option>
                                 </select>
                             </div>
+
                         </div>
 
                         <div class="document-recipients-add-box">
@@ -502,6 +443,8 @@
                 </form>
             </div>
         </div>
+
+
 
         <!-- Step 3: Add Fields -->
         <div class="document-step document-step-3">
@@ -558,10 +501,6 @@
                                 <div class="draggable-input" draggable="true" ondragstart="drag(event)"
                                     data-inputname="Checkbox" data-inputtype="checkbox">
                                     <input type="checkbox" class="field-value">
-                                </div>
-                                <div class="draggable-input" draggable="true" ondragstart="drag(event)"
-                                    data-inputname="Attachment" data-inputtype="url">
-                                    <input type="url" class="field-value" placeholder="Attachment">
                                 </div>
 
 
@@ -884,6 +823,10 @@
             }
         }
 
+
+
+
+
         document.addEventListener('DOMContentLoaded', function() {
             var inputWrappers = document.querySelectorAll('.input-wrapper');
             inputWrappers.forEach(makeDraggable);
@@ -892,14 +835,19 @@
                 event.preventDefault();
 
                 const formData = new FormData();
-                const resepName = document.querySelector('input[name="resep_name"]').value;
-                const resepEmail = document.querySelector('input[name="resep_email"]').value;
+                const resepNames = document.querySelectorAll('input[name="resep_name[]"]');
+                const resepEmails = document.querySelectorAll('input[name="resep_email[]"]');
                 const documentName = document.querySelector('input[name="document-name"]').value;
                 const chosenFileImage = document.getElementById('chosen-file-image').src;
                 const message = document.getElementById('email-message').value;
 
-                formData.append('resep_name', resepName);
-                formData.append('resep_email', resepEmail);
+                resepNames.forEach((input) => {
+  formData.append('resep_name[]', input.value);
+});
+
+resepEmails.forEach((input) => {
+  formData.append('resep_email[]', input.value);
+});
                 formData.append('document_name', documentName);
                 formData.append('chosen_file_image', chosenFileImage);
                 formData.append('message', message);
@@ -1223,6 +1171,42 @@
             signNowBtn.style.display = 'block';
         });
     </script>
+            <script>
+                const addBtn = document.querySelector('.document-add-btn');
+                const recipientsBox = document.querySelector('.document-recipients-box');
+                const addBtnContainer = document.querySelector('.document-recipients-add-box');
+
+                addBtn.addEventListener('click', () => {
+                    const newFields = `
+                        <div class="recpients-fields">
+                            <div class="recp-field">
+                                <input type="text" class="document-recipients-input" placeholder="Recipient Name"
+                                    list="document-recipients-suggestions" name="resep_name[]">
+                            </div>
+                            <div class="recp-field">
+                                <input type="email" class="document-recipients-email" placeholder="Recipient Email"
+                                    required name="resep_email[]">
+                            </div>
+                            <div class="recp-field">
+                                <select class="document-recipients-action">
+                                    <option value="needs-to-sign">Needs to Sign</option>
+                                </select>
+                            </div>
+                            <div class="recp-field">
+                                <button type="button" class="remove-btn">x</button>
+                            </div>
+                        </div>
+                    `;
+                    addBtnContainer.insertAdjacentHTML('beforebegin', newFields);
+
+                    const removeBtns = document.querySelectorAll('.remove-btn');
+                    removeBtns.forEach((btn) => {
+                        btn.addEventListener('click', (e) => {
+                            e.target.parentNode.parentNode.remove();
+                        });
+                    });
+                });
+            </script>
 </body>
 
 </html>

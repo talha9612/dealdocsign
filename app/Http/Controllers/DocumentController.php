@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Document;
+use Illuminate\Http\Request;
+use PDF;
+use TCPDF;
+use App\Models\User;
+
+class DocumentController extends Controller
+{
+    public function index(){
+        $data['documents'] = Document::where('user_id' , auth()->user()->id)->get();
+        return view('document.index' ,$data);
+    }
+
+    public function view($id){
+        $data['document'] = Document::where('id' , $id)->firstorfail();
+        return view('document.view' ,$data);
+    }
+
+    public function download($id)
+    {
+        $document = Document::find($id);
+        $pdf = PDF::loadView('pdf.document', compact('document'));
+        return $pdf->download('DealDocSign.pdf');
+    }
+
+
+    // public function download($id)
+    // {
+    //     $document = Document::find($id);
+    //     $html = '';
+
+    //     foreach (array_map(function ($input) {
+    //         return json_decode($input, true);
+    //     }, json_decode($document->draggable_inputs)) as $inputData) {
+    //         $html .= '<input type="' . $inputData['type'] . '" placeholder="' . $inputData['placeholder'] . '" value="' . $inputData['value'] . '">';
+    //     }
+
+    //     $pdf = new TCPDF();
+    //     $pdf->AddPage();
+    //     $pdf->writeHTML($html);
+
+    //     $pdf->Output('DealDocSign.pdf', 'D');
+    // }
+
+
+
+    // public function download($id)
+    // {
+    //     $document = Document::find($id);
+
+    //     $html = '
+
+    //                 <img src="' . asset('storage/files/'.$document->chosen_file_image) . '" alt="" class="image">
+    // ';
+
+    // $pdf = new TCPDF();
+    // $pdf->AddPage();
+    // $pdf->writeHTML($html);
+
+    // $pdf->Output('DealDocSign.pdf', 'D');
+    // }
+
+
+
+
+    public function delete($id){
+        $document = Document::where('id',$id)->delete();
+
+        return back();
+    }
+}
