@@ -280,7 +280,7 @@
             <div id="tab-typed" class="tab-content" style="display: block;">
                 <p>Create Signature</p>
                 <div class="helloWorld" id="signature-listing" style="display: flex; flex-wrap: wrap;">
-                    @include('ajax.singature-input')
+                  @include('ajax.singature-input')
                 </div>
                 <button id="create-new-signature-btn">Create new Signature</button>
                 <button id="back-btn" style="display: none;">Back</button>
@@ -410,9 +410,8 @@
                 <h2>Add Recipients</h2>
                 <form id="document-form-step-2" class="document-form-step-2">
                     <div class="document-recipients-box">
-                        <a id="sign-add-btn" class="add-sign-btn text-info mb-5" href="#">I'm only the
-                            signer</a>
-                        <br><br>
+                        <a id="sign-add-btn" class="add-sign-btn text-info mb-5">I'm only the signer</a>
+                        <br>
                         <div class="recpients-fields">
                             <div class="recp-field">
                                 <input type="text" class="document-recipients-input" placeholder="Recipient Name"
@@ -427,6 +426,7 @@
                                     <option value="needs-to-sign">Needs to Sign</option>
                                 </select>
                             </div>
+
                         </div>
 
                         <div class="document-recipients-add-box">
@@ -467,7 +467,7 @@
                             <div class="step3-fields-list">
                                 <div class="draggable-input" draggable="true" ondragstart="drag(event)"
                                     data-inputname="Name" data-inputtype="text">
-                                    <input type="text" class="field-value" placeholder="Name" readonly>
+                                    <input type="text" class="field-value" placeholder="Name">
                                 </div>
                                 <div class="draggable-input" draggable="true" ondragstart="drag(event)"
                                     data-inputname="Signature" data-inputtype="text">
@@ -620,6 +620,9 @@
             chosenFileImage.src = imageData;
         }
 
+        function allowDrop(event) {
+            event.preventDefault();
+        }
 
         function drag(event) {
             event.dataTransfer.setData("inputName", event.target.dataset.inputname);
@@ -653,21 +656,16 @@
                 var signatureInput = document.querySelector('input[name="selected_images"]:checked');
                 signatureInput.parentNode.removeChild(signatureInput);
             } else {
-                var newInput = document.createElement('input');
+                var newInput = document.createElement('INPUT');
                 newInput.type = inputType;
                 newInput.className = 'field-value';
                 newInput.placeholder = inputName;
 
-                // Ensure readonly attribute is set for certain types
-                if (inputType === 'text' || inputType === 'email' || inputType === 'date') {
-                    newInput.readOnly = true;
-                }
-
-                var inputWrapper = document.createElement('div');
+                var inputWrapper = document.createElement('DIV');
                 inputWrapper.className = 'input-wrapper';
                 inputWrapper.appendChild(newInput);
 
-                var closeBtn = document.createElement('span');
+                var closeBtn = document.createElement('SPAN');
                 closeBtn.className = 'close-btn';
                 closeBtn.onclick = function() {
                     inputWrapper.parentNode.removeChild(inputWrapper);
@@ -684,16 +682,6 @@
                 draggedElementsContainer.appendChild(inputWrapper);
             }
         }
-
-        function makeDraggable(element) {
-            element.setAttribute('draggable', true);
-            element.addEventListener('dragstart', drag);
-        }
-
-        function allowDrop(event) {
-            event.preventDefault();
-        }
-
 
         document.getElementById('save-signature-btns').addEventListener('click', function(event) {
             var selectedImage = document.querySelector('input[name="selected_images"]:checked').value;
@@ -854,12 +842,12 @@
                 const message = document.getElementById('email-message').value;
 
                 resepNames.forEach((input) => {
-                    formData.append('resep_name[]', input.value);
-                });
+  formData.append('resep_name[]', input.value);
+});
 
-                resepEmails.forEach((input) => {
-                    formData.append('resep_email[]', input.value);
-                });
+resepEmails.forEach((input) => {
+  formData.append('resep_email[]', input.value);
+});
                 formData.append('document_name', documentName);
                 formData.append('chosen_file_image', chosenFileImage);
                 formData.append('message', message);
@@ -1183,13 +1171,13 @@
             signNowBtn.style.display = 'block';
         });
     </script>
-    <script>
-        const addBtn = document.querySelector('.document-add-btn');
-        const recipientsBox = document.querySelector('.document-recipients-box');
-        const addBtnContainer = document.querySelector('.document-recipients-add-box');
+            <script>
+                const addBtn = document.querySelector('.document-add-btn');
+                const recipientsBox = document.querySelector('.document-recipients-box');
+                const addBtnContainer = document.querySelector('.document-recipients-add-box');
 
-        addBtn.addEventListener('click', () => {
-            const newFields = `
+                addBtn.addEventListener('click', () => {
+                    const newFields = `
                         <div class="recpients-fields">
                             <div class="recp-field">
                                 <input type="text" class="document-recipients-input" placeholder="Recipient Name"
@@ -1209,39 +1197,16 @@
                             </div>
                         </div>
                     `;
-            addBtnContainer.insertAdjacentHTML('beforebegin', newFields);
+                    addBtnContainer.insertAdjacentHTML('beforebegin', newFields);
 
-            const removeBtns = document.querySelectorAll('.remove-btn');
-            removeBtns.forEach((btn) => {
-                btn.addEventListener('click', (e) => {
-                    e.target.parentNode.parentNode.remove();
+                    const removeBtns = document.querySelectorAll('.remove-btn');
+                    removeBtns.forEach((btn) => {
+                        btn.addEventListener('click', (e) => {
+                            e.target.parentNode.parentNode.remove();
+                        });
+                    });
                 });
-            });
-        });
-    </script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Handle click on "I'm only the signer" link
-            document.getElementById('sign-add-btn').addEventListener('click', function(event) {
-                event.preventDefault(); // Prevent default link behavior
-
-                // Fetch authenticated user data
-                var authUser = {!! json_encode(auth()->user()) !!};
-
-                // Fill recipient name and email fields
-                var recipientNameInputs = document.querySelectorAll('.document-recipients-input');
-                var recipientEmailInputs = document.querySelectorAll('.document-recipients-email');
-
-                // Assume there's only one recipient field for simplicity
-                if (recipientNameInputs.length > 0 && recipientEmailInputs.length > 0) {
-                    recipientNameInputs[0].value = authUser
-                        .username; // Assuming 'name' is the field in the user model
-                    recipientEmailInputs[0].value = authUser.email;
-
-                }
-            });
-        });
-    </script>
+            </script>
 </body>
 
 </html>

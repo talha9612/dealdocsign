@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\SendDocumentJob;
+use App\Models\Document;
+use App\Models\Signature;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\ImageManagerStatic as Image;
-use Illuminate\Support\Facades\Auth;
-use App\Models\Signature;
-use App\Models\Document;
 
 
 class SignatureController extends Controller
@@ -39,20 +40,27 @@ class SignatureController extends Controller
         $filename = 'image_' . time() . '.' . $extension;
         $decodedImage = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
 
-        // Store the image using Laravel Storage facade
         Storage::disk('public')->put('files/' . $filename, $decodedImage);
 
-        // Save the fields in the documents table
         $document = new Document();
         $document->user_id = auth()->user()->id;
         $document->document_name = $request->input('document_name');
         $document->draggable_inputs = json_encode($request->input('draggable_inputs'));
         $document->resep_email = json_encode($request->input('resep_email'));
         $document->resep_name = json_encode($request->input('resep_name'));
-        $document->chosen_file_image = $filename; // save the filename instead of the base64 image
+        $document->chosen_file_image = $filename;
         $document->message = $request->input('message');
         $document->status = 'completed';
         $document->save();
+
+        if ($request->input('resep_email')) {
+            $resepEmails = $request->input('resep_email');
+            $resepNames = $request->input('resep_name');
+
+            foreach ($resepEmails as $key => $email) {
+                SendDocumentJob::dispatch($email, $resepNames[$key], $document);
+            }
+        }
 
         return response()->json([
             'success' => true,
