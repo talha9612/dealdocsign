@@ -17,4 +17,10 @@ class HomeController extends Controller
         return view ('document.signaturpage' ,$data);
     }
 
+    public function selfsignaturepage(){
+         $data['drawSignatures'] = Signature::where('user_id',auth()->user()->id)->get();
+        $data['createSignatures'] = Signature::where('user_id',auth()->user()->id)->get();
+        return view ('document.selfsignature' ,$data);
+    }
+
 }

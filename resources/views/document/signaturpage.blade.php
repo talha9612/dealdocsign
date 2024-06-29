@@ -280,7 +280,7 @@
             <div id="tab-typed" class="tab-content" style="display: block;">
                 <p>Create Signature</p>
                 <div class="helloWorld" id="signature-listing" style="display: flex; flex-wrap: wrap;">
-                  @include('ajax.singature-input')
+                    @include('ajax.singature-input')
                 </div>
                 <button id="create-new-signature-btn">Create new Signature</button>
                 <button id="back-btn" style="display: none;">Back</button>
@@ -410,7 +410,7 @@
                 <h2>Add Recipients</h2>
                 <form id="document-form-step-2" class="document-form-step-2">
                     <div class="document-recipients-box">
-                        <a id="sign-add-btn" class="add-sign-btn text-info mb-5">I'm only the signer</a>
+
                         <br>
                         <div class="recpients-fields">
                             <div class="recp-field">
@@ -842,12 +842,12 @@
                 const message = document.getElementById('email-message').value;
 
                 resepNames.forEach((input) => {
-  formData.append('resep_name[]', input.value);
-});
+                    formData.append('resep_name[]', input.value);
+                });
 
-resepEmails.forEach((input) => {
-  formData.append('resep_email[]', input.value);
-});
+                resepEmails.forEach((input) => {
+                    formData.append('resep_email[]', input.value);
+                });
                 formData.append('document_name', documentName);
                 formData.append('chosen_file_image', chosenFileImage);
                 formData.append('message', message);
@@ -1171,13 +1171,13 @@ resepEmails.forEach((input) => {
             signNowBtn.style.display = 'block';
         });
     </script>
-            <script>
-                const addBtn = document.querySelector('.document-add-btn');
-                const recipientsBox = document.querySelector('.document-recipients-box');
-                const addBtnContainer = document.querySelector('.document-recipients-add-box');
+    <script>
+        const addBtn = document.querySelector('.document-add-btn');
+        const recipientsBox = document.querySelector('.document-recipients-box');
+        const addBtnContainer = document.querySelector('.document-recipients-add-box');
 
-                addBtn.addEventListener('click', () => {
-                    const newFields = `
+        addBtn.addEventListener('click', () => {
+            const newFields = `
                         <div class="recpients-fields">
                             <div class="recp-field">
                                 <input type="text" class="document-recipients-input" placeholder="Recipient Name"
@@ -1197,16 +1197,16 @@ resepEmails.forEach((input) => {
                             </div>
                         </div>
                     `;
-                    addBtnContainer.insertAdjacentHTML('beforebegin', newFields);
+            addBtnContainer.insertAdjacentHTML('beforebegin', newFields);
 
-                    const removeBtns = document.querySelectorAll('.remove-btn');
-                    removeBtns.forEach((btn) => {
-                        btn.addEventListener('click', (e) => {
-                            e.target.parentNode.parentNode.remove();
-                        });
-                    });
+            const removeBtns = document.querySelectorAll('.remove-btn');
+            removeBtns.forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                    e.target.parentNode.parentNode.remove();
                 });
-            </script>
+            });
+        });
+    </script>
 </body>
 
 </html>

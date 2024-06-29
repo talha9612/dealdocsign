@@ -2,14 +2,19 @@
 @section('content')
     <div class="main-content">
         <div class="signature-section">
-            <div class="sign-box">
-                <img src="{{ asset('assets/img/send-sign.png') }}" alt="">
-                <h3>Send For Signature</h3>
-            </div>
-            <div class="sign-box">
-                <img src="{{ asset('assets/img/self-sign.png') }}" alt="">
-                <h3>Sign yourself</h3>
-            </div>
+            <a href="{{ route('add.signature') }}">
+                <div class="sign-box">
+                    <img src="{{ asset('assets/img/send-sign.png') }}" alt="">
+                    <h3>Send For Signature</h3>
+                </div>
+            </a>
+            <a href="{{ route('self.signature') }}">
+                <div class="sign-box">
+                    <img src="{{ asset('assets/img/self-sign.png') }}" alt="">
+                    <h3>Sign yourself</h3>
+                </div>
+
+            </a>
         </div>
         <h2>Documents</h2>
         <div class="documents-sections">

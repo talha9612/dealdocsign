@@ -47,6 +47,8 @@ Route::prefix('user')->group(function () {
     Route::get('document/delete/{id}', [DocumentController::class , 'delete'])->name('document.delete');
 Route::prefix('document')->group(function () {
     Route::get('/add-signature', [HomeController::class, 'signaturepage'])->name('add.signature');
+        Route::get('/self-signature', [HomeController::class, 'selfsignaturepage'])->name('self.signature');
+
 });
 
 
