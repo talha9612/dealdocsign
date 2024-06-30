@@ -16,13 +16,13 @@ class CreateDocumentsTable extends Migration
         Schema::create('documents', function (Blueprint $table) {
             $table->id();
             $table->integer('user_id');
-            $table->json('resep_name');
-            $table->json('resep_email');
-            $table->string('document_name');
-            $table->json('draggable_inputs');
-            $table->longText('chosen_file_image');
+            $table->json('resep_name')->nullable();
+            $table->json('resep_email')->nullable();
+            $table->string('document_name')->nullable();
+            $table->json('draggable_inputs')->nullable();
+            $table->longText('chosen_file_image')->nullable();
             $table->text('message')->nullable();
-            $table->text('status');
+            $table->string('status')->nullable();
             $table->timestamps();
         });
     }

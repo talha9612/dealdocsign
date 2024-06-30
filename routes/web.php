@@ -4,9 +4,11 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ProviderController;
+use App\Http\Controllers\RecipientsController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SignatureController;
 use Illuminate\Support\Facades\Route;
+
 
 
 
@@ -49,9 +51,15 @@ Route::prefix('document')->group(function () {
     Route::get('/add-signature', [HomeController::class, 'signaturepage'])->name('add.signature');
         Route::get('/self-signature', [HomeController::class, 'selfsignaturepage'])->name('self.signature');
 
+
+    Route::get('document-update/{id}' , [RecipientsController::class , 'view'])->name('document.update');
+    Route::post('/documents/{id}/update', [RecipientsController::class , 'update'])->name('update-document');
 });
 
 
 //Socail Login
 Route::get('/auth/{provider}/redirect',[ProviderController::class , 'redirect']);
 Route::get('/auth/{provider}/callback-url',[ProviderController::class , 'callback']);
+
+
+

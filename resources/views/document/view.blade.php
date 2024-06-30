@@ -26,12 +26,21 @@
     <div class="container">
         <div >
             <img src="{{ asset('storage/files/'.$document->chosen_file_image) }}" alt="">
+
+            @foreach(json_decode($document->draggable_inputs, true) as $inputData)
+            @if(isset($inputData['type']) && isset($inputData['placeholder']) && isset($inputData['value']) && isset($inputData['top']) && isset($inputData['left']))
+                <input type="{{ $inputData['type']  }}" placeholder="{{ $inputData['placeholder'] }}" value="{{ $inputData['value'] }}" style="position: absolute; top: {{ $inputData['top'] }}; left: {{ $inputData['left'] }};">
+            @else
             @foreach(array_map(function($input) {
                 return json_decode($input, true);
             }, json_decode($document->draggable_inputs)) as $inputData)
+                @if(!empty($inputData['value']))
                     <input type="{{ $inputData['type']  }}" placeholder="{{ $inputData['placeholder'] }}" value="{{ $inputData['value'] }}" style="position: absolute; top: {{ $inputData['top'] }}; left: {{ $inputData['left'] }};">
-
+                @endif
+                @endforeach
+                @endif
             @endforeach
+        
         </div>
     </div>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>

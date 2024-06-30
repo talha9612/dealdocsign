@@ -101,6 +101,19 @@
             border-radius: 0.25rem;
         }
 
+        .badge-warning {
+            background-color: #ff9900;
+            color: #ffffff;
+            padding: 0.25em 0.5em;
+            font-size: 75%;
+            font-weight: bold;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
+        }
+
         /* Dropdown styles */
         .dropdown {
             position: relative;
@@ -155,14 +168,20 @@
                     $resepNames = json_decode($document->resep_name, true);
                     if (is_array($resepNames)) {
                         $initials = array_map(function($name) { return substr($name, 0, 1); }, $resepNames);
-                        $initialsString = implode(' ', $initials);
+                        $initialsString = implode(',', $initials);
                     } else {
-                        $initialsString = 'Invalid resep_name';
+                        $initialsString = 'No Recipients found';
                     }
                 @endphp
 
                 <td>{{ $initialsString }}</td>
-                    <td><span class="badge badge-success">{{ $document->status }}</span></td>
+                    <td>
+                        @if($document->status == 'completed')
+                            <span class="badge badge-success">{{ $document->status }}</span>
+                        @else
+                            <span class="badge badge-warning">{{ $document->status }}</span>
+                        @endif
+                    </td>
                     <td>
                         <div class="dropdown">
                             <button class="dropbtn">More</button>

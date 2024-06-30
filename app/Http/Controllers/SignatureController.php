@@ -50,13 +50,18 @@ class SignatureController extends Controller
         $document->resep_name = json_encode($request->input('resep_name'));
         $document->chosen_file_image = $filename;
         $document->message = $request->input('message');
-        $document->status = 'completed';
+        if ($request->input('resep_email')) {
+            $document->status = 'pending';            
+        }else{
+            $document->status = 'completed';
+        }
         $document->save();
 
+        $documentId = $document->id;
         if ($request->input('resep_email')) {
             $resepEmails = $request->input('resep_email');
             $resepNames = $request->input('resep_name');
-
+    
             foreach ($resepEmails as $key => $email) {
                 SendDocumentJob::dispatch($email, $resepNames[$key], $document);
             }
