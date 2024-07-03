@@ -170,7 +170,7 @@
                         $initials = array_map(function($name) { return substr($name, 0, 1); }, $resepNames);
                         $initialsString = implode(',', $initials);
                     } else {
-                        $initialsString = 'No Recipients found';
+                        $initialsString = 'Self Signature';
                     }
                 @endphp
 
