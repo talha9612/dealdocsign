@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\FolderController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ProviderController;
@@ -8,6 +10,8 @@ use App\Http\Controllers\RecipientsController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SignatureController;
 use Illuminate\Support\Facades\Route;
+
+
 
 
 
@@ -53,8 +57,14 @@ Route::prefix('user')->group(function () {
     Route::get('restore/{id}' , [DocumentController::class, 'restore'])->name('document.restore');
     Route::get('template' , [DocumentController::class, 'template'])->name('template');
         Route::post('document/duplicate', [DocumentController::class , 'duplicate'])->name('document.duplicate');
+        Route::post('document/update-folder', [DocumentController::class , 'updateFolder'])->name('document.update-folder');
+        
+        Route::resource('folders', FolderController::class);
+        Route::post('documents/folder/{id}', [FolderController:: class , 'folderUpdate'])->name('documents.folder.update');
 
-
+        Route::get('account' , [AccountController::class , 'account'])->name('account');
+        Route::post('account-update' , [AccountController::class , 'accountUpdate'])->name('account.update');
+        Route::post('/password/update', [AccountController::class, 'passwordUpdate'])->name('password.update');
 Route::prefix('document')->group(function () {
     Route::get('/add-signature', [HomeController::class, 'signaturepage'])->name('add.signature');
         Route::get('/self-signature', [HomeController::class, 'selfsignaturepage'])->name('self.signature');

@@ -121,13 +121,32 @@
         }
 
         .dropdown-content {
-            display: none;
-            position: absolute;
-            background-color: #f9f9f9;
-            min-width: 160px;
-            box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
-            z-index: 1;
-        }
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+}
+
+.dropdown-content:hover {
+    display: block;
+}
+
+.move-to-dropdown {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 100%;
+    background-color: #f9f9f9;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+}
+
+.dropdown-content:hover .move-to-dropdown {
+    display: block;
+}
 
         .dropdown-content a {
             color: black;
@@ -143,6 +162,29 @@
         .dropdown:hover .dropdown-content {
             display: block;
         }
+        .move-to:hover + .move-to-dropdown {
+    display: block;
+}
+.move-to-dropdown {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    /* margin-left: 160px; */
+}
+
+.move-to-dropdown a {
+    display: block;
+    padding: 10px;
+    text-decoration: none;
+    color: #333;
+}
+
+.move-to-dropdown a:hover {
+    background-color: #f1f1f1;
+}
+.move-to:hover ~.dropdown.move-to-dropdown {
+    display: block;
+}
     </style>
 </head>
 
@@ -187,8 +229,14 @@
                             <button class="dropbtn">More</button>
                             <div class="dropdown-content">
                                 <a href="{{ route('document.view',$document->id) }}" class="view-document">View Document</a>
+                                <a class="move-to">Move to</a>
                                 <a href="{{ route('document.download',$document->id) }}" class="download">Download</a>
                                 <a href="{{ route('document.soft-delete',$document->id) }}" class="delete" data-id="{{ $document->id }}">Delete</a>
+                                <div class="move-to-dropdown">
+                                    @foreach ($folders as $folder)
+                                        <a href="#" class="move-to-folder" data-folder-id="{{ $folder->id }}" data-document-id="{{ $document->id }}">{{ $folder->name }}</a>
+                                    @endforeach
+                                </div>
                             </div>
                         </div>
                     </td>
@@ -210,7 +258,56 @@
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.0.0/dist/html2canvas.min.js"></script>
 
     <script src="{{ asset('assets/js/app.js') }}"></script>
-
+    <script>
+        $('.move-to').hover(function() {
+    $(this).closest('.move-to').find('.move-to-dropdown').show();
+}, function() {
+    // $(this).closest('.dropdown').find('.move-to-dropdown').hide();
+});
+    </script>
+    <script>
+        $(document).ready(function() {
+            $('.move-to-folder').on('click', function(e) {
+                e.preventDefault();
+                var folderId = $(this).data('folder-id');
+                var documentId = $(this).data('document-id');
+                $.ajax({
+                    type: 'POST',
+                    url: '{{ route('document.update-folder') }}',
+                    data: {
+                        '_token': '{{ csrf_token() }}',
+                        'folder_id': folderId,
+                        'document_id': documentId
+                    },
+                    success: function(response) {
+                        console.log(response);
+                        // Update the UI if needed
+                    }
+                });
+            });
+        });
+    </script><script>
+    $(document).ready(function() {
+        $('.move-to-folder').on('click', function(e) {
+            e.preventDefault();
+            var folderId = $(this).data('folder-id');
+            var documentId = $(this).data('document-id');
+            $.ajax({
+                type: 'POST',
+                url: '{{ route('document.update-folder') }}',
+                data: {
+                    '_token': '{{ csrf_token() }}',
+                    'folder_id': folderId,
+                    'document_id': documentId
+                },
+                success: function(response) {
+                    console.log(response);
+                    // Update the UI if needed
+                }
+            });
+        });
+    });
+</script>
 </body>
 
 </html>

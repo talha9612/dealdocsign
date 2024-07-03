@@ -14,6 +14,7 @@ class Document extends Model
 
     protected $fillable = [
         'user_id',
+        'folder_id',
         'primary_id',
         'resep_name',
         'resep_email',

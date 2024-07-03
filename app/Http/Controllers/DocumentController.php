@@ -3,15 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Document;
+use App\Models\Folder;
+use App\Models\User;
 use Illuminate\Http\Request;
 use PDF;
 use TCPDF;
-use App\Models\User;
 
 class DocumentController extends Controller
 {
     public function index(){
         $data['documents'] = Document::where('user_id' , auth()->user()->id)->get();
+        $data['folders'] = Folder::where('user_id' , auth()->user()->id)->get();
         return view('document.index' ,$data);
     }
 
@@ -111,5 +113,13 @@ public function duplicate(Request $request)
     } else {
         return response()->json(['error' => 'Document not found'], 404);
     }
+}
+
+public function updateFolder(Request $request)
+{
+    $document = Document::find($request->input('document_id'));
+    $document->folder_id = $request->input('folder_id');
+    $document->save();
+    return response()->json(['message' => 'Folder updated successfully']);
 }
 }
