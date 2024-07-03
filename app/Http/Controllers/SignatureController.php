@@ -32,59 +32,54 @@ class SignatureController extends Controller
     // }
 
     public function handleRequest(Request $request)
-    {
-        $data = $request->all();
-        $base64Image = $request->input('chosen_file_image');
-    
-        $extension = explode('/', mime_content_type($base64Image))[1];
-        $filename = 'image_' . time() . '.' . $extension;
-        $decodedImage = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
-    
-        Storage::disk('public')->put('files/' . $filename, $decodedImage);
-    
-        $document = new Document();
-        $document->user_id = auth()->user()->id;
-        $document->document_name = $request->input('document_name');
-        $document->resep_email = json_encode($request->input('resep_email'));
-        $document->resep_name = json_encode($request->input('resep_name'));
-        $document->chosen_file_image = $filename;
-        $document->message = $request->input('message');
-    
-        if ($request->input('signature')) {
-            $document->signature = json_encode($request->input('signature'));
-        }
-    
-        if ($request->input('draggable_inputs')) {
-            $document->draggable_inputs = json_encode($request->input('draggable_inputs'));
-        }
-    
-        if ($request->input('signatures')) {
-            $document->signatures = json_encode($request->input('signatures'));
-        }
-    
-        if ($request->input('resep_email')) {
-            $document->status = 'pending';            
-        }else{
-            $document->status = 'completed';
-        }
-        $document->save();
-    
-        $documentId = $document->id;
-        if ($request->input('resep_email')) {
-            $resepEmails = $request->input('resep_email');
-            $resepNames = $request->input('resep_name');
-    
-            foreach ($resepEmails as $key => $email) {
-                SendDocumentJob::dispatch($email, $resepNames[$key], $document);
-            }
-        }
-    
-        return response()->json([
-            'success' => true,
-            'data' => $data,
-            'message' => 'Data received successfully'
-        ]);
+{
+    $data = $request->all();
+    $base64Image = $request->input('chosen_file_image');
+
+    $extension = explode('/', mime_content_type($base64Image))[1];
+    $filename = 'image_' . time() . '.' . $extension;
+    $decodedImage = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
+
+    Storage::disk('public')->put('files/' . $filename, $decodedImage);
+
+    $document = new Document();
+    $document->user_id = auth()->user()->id;
+    $document->document_name = $request->input('document_name');
+    $document->resep_email = json_encode($request->input('resep_email'));
+    $document->resep_name = json_encode($request->input('resep_name'));
+    $document->chosen_file_image = $filename;
+    $document->message = $request->input('message');
+
+    if ($request->input('signature')) {
+        $document->signature = json_encode($request->input('signature'));
     }
+
+    if ($request->input('draggable_inputs')) {
+        $document->draggable_inputs = json_encode($request->input('draggable_inputs'));
+    }
+
+    if ($request->input('signatures')) {
+        $document->signatures = json_encode($request->input('signatures'));
+    }
+
+    if ($request->input('resep_email')) {
+        $document->status = 'pending';
+        $document->expires_at = now()->addHours(24); // set expires_at to 24 hours from now
+    } else {
+        $document->status = 'completed';
+    }
+    $document->save();
+
+    $documentId = $document->id;
+    if ($request->input('resep_email')) {
+        $resepEmails = $request->input('resep_email');
+        $resepNames = $request->input('resep_name');
+
+        foreach ($resepEmails as $key => $email) {
+            SendDocumentJob::dispatch($email, $resepNames[$key], $document);
+        }
+    }
+}
 
     public function getsig(request $request){
           // Validate incoming request data
@@ -197,6 +192,10 @@ public function imageDelete(Request $request)
 }
 
 
+
+public function edit(){
+    return view('document.edit-template');
+}
 }
 
 

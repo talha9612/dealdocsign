@@ -24,9 +24,9 @@
                 </div>
                 <div class="box-title">
                     <div class="number" style="color: red;">
-                        0
+                        {{ $total }}
                     </div>
-                    <p>Awaiting My signature</p>
+                    <p>Total</p>
                 </div>
             </div>
             <div class="waiting-other doc-box">
@@ -35,7 +35,7 @@
                 </div>
                 <div class="box-title">
                     <div class="number" style="color: rgb(255, 176, 99);">
-                        0
+                        {{ $pending }}
                     </div>
                     <p>Waiting For others</p>
                 </div>
@@ -46,7 +46,7 @@
                 </div>
                 <div class="box-title">
                     <div class="number" style="color: rgb(0, 194, 167);">
-                        0
+                        {{ $completed }}
                     </div>
                     <p>Completed</p>
                 </div>

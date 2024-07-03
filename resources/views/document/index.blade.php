@@ -188,14 +188,14 @@
                             <div class="dropdown-content">
                                 <a href="{{ route('document.view',$document->id) }}" class="view-document">View Document</a>
                                 <a href="{{ route('document.download',$document->id) }}" class="download">Download</a>
-                                <a href="{{ route('document.delete',$document->id) }}" class="delete" data-id="{{ $document->id }}">Delete</a>
+                                <a href="{{ route('document.soft-delete',$document->id) }}" class="delete" data-id="{{ $document->id }}">Delete</a>
                             </div>
                         </div>
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5">No documents found.</td>
+                    <td style="text-align: center;" colspan="5">No documents found.</td>
                 </tr>
                 @endforelse
             </tbody>

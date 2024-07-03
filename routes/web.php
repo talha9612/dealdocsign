@@ -42,11 +42,19 @@ Route::prefix('user')->group(function () {
      Route::post('/saveyped-signature', [SignatureController::class, 'savetyped'])->name('save.signature');
      Route::post('/delete-image', [SignatureController::class , 'deleteImage'])->name('delete-image');
     Route::post('image-delete', [SignatureController::class , 'imageDelete'])->name('image-delete');
+    Route::get('edit/{id}' , [SignatureController::class, 'edit'])->name('document.edit');
 
     Route::get('document' , [DocumentController::class , 'index'])->name('document.index');
     Route::get('document-view/{id}' , [DocumentController::class , 'view'])->name('document.view');
     Route::get('document/download/{id}', [DocumentController::class , 'download'])->name('document.download');
+    Route::get('document/soft-delete/{id}', [DocumentController::class , 'softDelete'])->name('document.soft-delete');
     Route::get('document/delete/{id}', [DocumentController::class , 'delete'])->name('document.delete');
+    Route::get('trash' , [DocumentController::class, 'trash'])->name('trash');
+    Route::get('restore/{id}' , [DocumentController::class, 'restore'])->name('document.restore');
+    Route::get('template' , [DocumentController::class, 'template'])->name('template');
+        Route::post('document/duplicate', [DocumentController::class , 'duplicate'])->name('document.duplicate');
+
+
 Route::prefix('document')->group(function () {
     Route::get('/add-signature', [HomeController::class, 'signaturepage'])->name('add.signature');
         Route::get('/self-signature', [HomeController::class, 'selfsignaturepage'])->name('self.signature');

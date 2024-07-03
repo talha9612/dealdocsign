@@ -6,8 +6,8 @@
     <title>Registration Confirmation</title>
 </head>
 <body>
-    <p>Hello {{ $user->name }},</p>
-    <p>Welcome to social! Your account has been created successfully. Your login credentials are:</p>
+    <p>Hello {{ $user->username }},</p>
+    <p>Welcome to DealDocSign! Your account has been created successfully. Your login credentials are:</p>
     <p>Email: {{ $user->email }}</p>
     <p>Password: {{ $password }}</p>
     <p>Please keep this email for your records and login to your account to change your password if needed.</p>

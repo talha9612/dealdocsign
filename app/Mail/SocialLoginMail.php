@@ -5,11 +5,9 @@ namespace App\Mail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Content;
-use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-class SocialMail extends Mailable
+class SocialLoginMail extends Mailable
 {
     use Queueable, SerializesModels;
 
@@ -24,7 +22,8 @@ class SocialMail extends Mailable
 
     public function build()
     {
-        return $this->subject('Registration Confirmation')
+        return $this->from('your-email@example.com', 'Your Name')
+                    ->subject('Registration Confirmation')
                     ->view('emails.registration')
                     ->with([
                         'user' => $this->user,

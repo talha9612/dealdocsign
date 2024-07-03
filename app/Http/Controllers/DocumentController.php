@@ -67,9 +67,49 @@ class DocumentController extends Controller
 
 
 
-    public function delete($id){
+    public function softDelete($id){
         $document = Document::where('id',$id)->delete();
 
         return back();
     }
+
+    public function delete($id){
+        Document::where('id',$id)->forceDelete();
+
+        return back();
+    }
+
+
+    public function trash(){
+        $data['documents'] = Document::where('user_id' , auth()->user()->id)->onlyTrashed()->get();
+        return view('document.trash' ,$data);
+    }
+
+
+
+    public function template(){
+        $data['documents'] = Document::where(['user_id' => auth()->user()->id , 'status' => 'completed'])->get();
+        return view('document.template' ,$data);
+    }
+
+    public function restore($id){
+
+        Document::whereId($id)->restore();
+        return back();
+
+    }
+
+
+public function duplicate(Request $request)
+{
+    $id = $request->input('id');
+    $document = Document::find($id);
+    if ($document) {
+        $newDocument = $document->replicate();
+        $newDocument->save();
+        return response()->json(['success' => true]);
+    } else {
+        return response()->json(['error' => 'Document not found'], 404);
+    }
+}
 }

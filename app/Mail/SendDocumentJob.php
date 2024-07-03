@@ -2,11 +2,12 @@
 
 namespace App\Mail;
 
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
-use Illuminate\Queue\SerializesModels;
-use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
 
 class SendDocumentJob implements ShouldQueue
 {
@@ -15,18 +16,25 @@ class SendDocumentJob implements ShouldQueue
     private $email;
     private $resepName;
     private $document;
-    private $documentId; // Add this property
-    
+    private $documentId;
+
     public function __construct($email, $resepName, $document)
     {
         $this->email = $email;
         $this->resepName = $resepName;
         $this->document = $document;
-        $this->documentId = $document->id; // Set the document ID
+        $this->documentId = $document->id;
     }
 
     public function handle()
     {
+        if ($this->document->expires_at) {
+            $expiresAt = Carbon::parse($this->document->expires_at);
+            if ($expiresAt->isPast()) {
+                return;
+            }
+        }
+    
         $senderAddress = 'your_email_address@example.com';
     
         \Mail::send('emails.document', ['document' => $this->document, 'resepName' => $this->resepName], function ($message) use ($senderAddress) {

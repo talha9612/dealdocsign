@@ -25,6 +25,8 @@ class CreateDocumentsTable extends Migration
             $table->longText('chosen_file_image')->nullable();
             $table->text('message')->nullable();
             $table->string('status')->nullable();
+            $table->timestamp('expires_at')->nullable();
+            $table->softDeletes();
             $table->timestamps();
         });
     }
