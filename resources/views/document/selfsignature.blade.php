@@ -792,54 +792,64 @@
             inputWrappers.forEach(makeDraggable);
 
             document.querySelector('.document-send-btn').addEventListener('click', function(event) {
-                event.preventDefault();
+    event.preventDefault();
 
-                const formData = new FormData();
-                const resepNames = document.querySelectorAll('input[name="resep_name[]"]');
-                const resepEmails = document.querySelectorAll('input[name="resep_email[]"]');
-                const documentName = document.querySelector('input[name="document-name"]').value;
-                const chosenFileImage = document.getElementById('chosen-file-image').src;
-                const message = document.getElementById('email-message').value;
+    const formData = new FormData();
+    const resepNames = document.querySelectorAll('input[name="resep_name[]"]');
+    const resepEmails = document.querySelectorAll('input[name="resep_email[]"]');
+    const documentName = document.querySelector('input[name="document-name"]').value;
+    const chosenFileImage = document.getElementById('chosen-file-image').src;
+    const message = document.getElementById('email-message').value;
 
-                resepNames.forEach((input) => {
-                    formData.append('resep_name[]', input.value);
-                });
+    resepNames.forEach((input) => {
+        formData.append('resep_name[]', input.value);
+    });
 
-                resepEmails.forEach((input) => {
-                    formData.append('resep_email[]', input.value);
-                });
-                formData.append('document_name', documentName);
-                formData.append('chosen_file_image', chosenFileImage);
-                formData.append('message', message);
+    resepEmails.forEach((input) => {
+        formData.append('resep_email[]', input.value);
+    });
+    formData.append('document_name', documentName);
+    formData.append('chosen_file_image', chosenFileImage);
+    formData.append('message', message);
 
-                const draggableInputs = document.querySelectorAll(
-                    '#dragged-elements-container .field-value');
-                draggableInputs.forEach(input => {
-                    formData.append('draggable_inputs[]', JSON.stringify({
-                        type: input.type,
-                        placeholder: input.placeholder,
-                        value: input.value,
-                        top: input.parentNode.style.top,
-                        left: input.parentNode.style.left
-                    }));
-                });
+    const draggableInputs = document.querySelectorAll(
+        '#dragged-elements-container .field-value');
+    draggableInputs.forEach(input => {
+        formData.append('draggable_inputs[]', JSON.stringify({
+            type: input.type,
+            placeholder: input.placeholder,
+            value: input.value,
+            top: input.parentNode.style.top,
+            left: input.parentNode.style.left
+        }));
+    });
 
-                fetch('/testing', {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                                .getAttribute('content')
-                        }
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        console.log(data);
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                    });
-            });
+    const signatureImages = document.querySelectorAll('#dragged-elements-container .imagesDrag');
+    const signatures = [];
+    signatureImages.forEach(image => {
+        const backgroundImageUrl = image.style.backgroundImage.replace(/url\("(.*)"\)/, '$1');
+        const top = image.style.top;
+        const left = image.style.left;
+        signatures.push({ url: backgroundImageUrl, top, left });
+    });
+    formData.append('signatures', JSON.stringify(signatures));
+
+    fetch('/testing', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                .getAttribute('content')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log(data);
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+});
         });
 
 

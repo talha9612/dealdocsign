@@ -35,28 +35,40 @@ class SignatureController extends Controller
     {
         $data = $request->all();
         $base64Image = $request->input('chosen_file_image');
-
+    
         $extension = explode('/', mime_content_type($base64Image))[1];
         $filename = 'image_' . time() . '.' . $extension;
         $decodedImage = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
-
+    
         Storage::disk('public')->put('files/' . $filename, $decodedImage);
-
+    
         $document = new Document();
         $document->user_id = auth()->user()->id;
         $document->document_name = $request->input('document_name');
-        $document->draggable_inputs = json_encode($request->input('draggable_inputs'));
         $document->resep_email = json_encode($request->input('resep_email'));
         $document->resep_name = json_encode($request->input('resep_name'));
         $document->chosen_file_image = $filename;
         $document->message = $request->input('message');
+    
+        if ($request->input('signature')) {
+            $document->signature = json_encode($request->input('signature'));
+        }
+    
+        if ($request->input('draggable_inputs')) {
+            $document->draggable_inputs = json_encode($request->input('draggable_inputs'));
+        }
+    
+        if ($request->input('signatures')) {
+            $document->signatures = json_encode($request->input('signatures'));
+        }
+    
         if ($request->input('resep_email')) {
             $document->status = 'pending';            
         }else{
             $document->status = 'completed';
         }
         $document->save();
-
+    
         $documentId = $document->id;
         if ($request->input('resep_email')) {
             $resepEmails = $request->input('resep_email');
@@ -66,7 +78,7 @@ class SignatureController extends Controller
                 SendDocumentJob::dispatch($email, $resepNames[$key], $document);
             }
         }
-
+    
         return response()->json([
             'success' => true,
             'data' => $data,

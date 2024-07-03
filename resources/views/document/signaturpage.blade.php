@@ -630,58 +630,36 @@
         }
 
         function drop(event) {
-            event.preventDefault();
-            var inputName = event.dataTransfer.getData("inputName");
-            var inputType = event.dataTransfer.getData("inputType");
+    event.preventDefault();
+    var inputName = event.dataTransfer.getData("inputName");
+    var inputType = event.dataTransfer.getData("inputType");
 
-            if (inputName === 'Signature') {
-                var x = event.clientX;
-                var y = event.clientY;
+  
+        var newInput = document.createElement('INPUT');
+        newInput.type = inputType;
+        newInput.className = 'field-value';
+        newInput.placeholder = inputName;
+        newInput.readOnly = true;
 
-                var signatureDiv = document.createElement('div');
-                signatureDiv.style.position = 'absolute';
-                signatureDiv.style.left = x + 'px';
-                signatureDiv.style.top = y + 'px';
-                signatureDiv.style.backgroundImage = 'url("/signatures/' + selectedImage + '")';
-                signatureDiv.style.backgroundSize = 'contain';
-                signatureDiv.style.backgroundRepeat = 'no-repeat';
-                signatureDiv.style.width = '100px';
-                signatureDiv.style.height = '50px';
+        var inputWrapper = document.createElement('DIV');
+        inputWrapper.className = 'input-wrapper';
+        inputWrapper.appendChild(newInput);
 
-                makeDraggable(signatureDiv);
+        var closeBtn = document.createElement('SPAN');
+        closeBtn.className = 'close-btn';
+        closeBtn.onclick = function() {
+            inputWrapper.parentNode.removeChild(inputWrapper);
+        };
+        inputWrapper.appendChild(closeBtn);
 
-                var draggedElementsContainer = document.getElementById('dragged-elements-container');
-                draggedElementsContainer.appendChild(signatureDiv);
+        inputWrapper.style.position = 'absolute';
+        inputWrapper.style.left = event.clientX + 'px';
+        inputWrapper.style.top = event.clientY + 'px';
+        makeDraggable(inputWrapper);
 
-                var signatureInput = document.querySelector('input[name="selected_images"]:checked');
-                signatureInput.parentNode.removeChild(signatureInput);
-            } else {
-                var newInput = document.createElement('INPUT');
-                newInput.type = inputType;
-                newInput.className = 'field-value';
-                newInput.placeholder = inputName;
-
-                var inputWrapper = document.createElement('DIV');
-                inputWrapper.className = 'input-wrapper';
-                inputWrapper.appendChild(newInput);
-
-                var closeBtn = document.createElement('SPAN');
-                closeBtn.className = 'close-btn';
-                closeBtn.onclick = function() {
-                    inputWrapper.parentNode.removeChild(inputWrapper);
-                };
-                inputWrapper.appendChild(closeBtn);
-
-                inputWrapper.style.position = 'absolute';
-                inputWrapper.style.left = event.clientX + 'px';
-                inputWrapper.style.top = event.clientY + 'px';
-
-                makeDraggable(inputWrapper);
-
-                var draggedElementsContainer = document.getElementById('dragged-elements-container');
-                draggedElementsContainer.appendChild(inputWrapper);
-            }
-        }
+        var draggedElementsContainer = document.getElementById('dragged-elements-container');
+        draggedElementsContainer.appendChild(inputWrapper);
+}
 
         document.getElementById('save-signature-btns').addEventListener('click', function(event) {
             var selectedImage = document.querySelector('input[name="selected_images"]:checked').value;
@@ -835,50 +813,60 @@
                 event.preventDefault();
 
                 const formData = new FormData();
-                const resepNames = document.querySelectorAll('input[name="resep_name[]"]');
-                const resepEmails = document.querySelectorAll('input[name="resep_email[]"]');
-                const documentName = document.querySelector('input[name="document-name"]').value;
-                const chosenFileImage = document.getElementById('chosen-file-image').src;
-                const message = document.getElementById('email-message').value;
+const resepNames = document.querySelectorAll('input[name="resep_name[]"]');
+const resepEmails = document.querySelectorAll('input[name="resep_email[]"]');
+const documentName = document.querySelector('input[name="document-name"]').value;
+const chosenFileImage = document.getElementById('chosen-file-image').src;
+const message = document.getElementById('email-message').value;
 
-                resepNames.forEach((input) => {
-                    formData.append('resep_name[]', input.value);
-                });
+resepNames.forEach((input) => {
+    formData.append('resep_name[]', input.value);
+});
 
-                resepEmails.forEach((input) => {
-                    formData.append('resep_email[]', input.value);
-                });
-                formData.append('document_name', documentName);
-                formData.append('chosen_file_image', chosenFileImage);
-                formData.append('message', message);
+resepEmails.forEach((input) => {
+    formData.append('resep_email[]', input.value);
+});
+formData.append('document_name', documentName);
+formData.append('chosen_file_image', chosenFileImage);
+formData.append('message', message);
 
-                const draggableInputs = document.querySelectorAll(
-                    '#dragged-elements-container .field-value');
-                draggableInputs.forEach(input => {
-                    formData.append('draggable_inputs[]', JSON.stringify({
-                        type: input.type,
-                        placeholder: input.placeholder,
-                        value: input.value,
-                        top: input.parentNode.style.top,
-                        left: input.parentNode.style.left
-                    }));
-                });
+const draggableInputs = document.querySelectorAll(
+    '#dragged-elements-container .field-value');
+draggableInputs.forEach(input => {
+    if (input.placeholder === 'Signature') {
+        formData.append('signature', JSON.stringify({
+            type: input.type,
+            placeholder: input.placeholder,
+            value: input.value,
+            top: input.parentNode.style.top,
+            left: input.parentNode.style.left
+        }));
+    } else {
+        formData.append('draggable_inputs[]', JSON.stringify({
+            type: input.type,
+            placeholder: input.placeholder,
+            value: input.value,
+            top: input.parentNode.style.top,
+            left: input.parentNode.style.left
+        }));
+    }
+});
 
-                fetch('/testing', {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                                .getAttribute('content')
-                        }
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        console.log(data);
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                    });
+fetch('/testing', {
+    method: 'POST',
+    body: formData,
+    headers: {
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+            .getAttribute('content')
+    }
+})
+.then(response => response.json())
+.then(data => {
+    console.log(data);
+})
+.catch(error => {
+    console.error('Error:', error);
+});
             });
         });
 
@@ -1016,21 +1004,21 @@
         });
     </script>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        // document.addEventListener('DOMContentLoaded', function() {
             // Function to show the signature popup
-            function showSignaturePopup() {
-                document.getElementById('signature-popup').style.display = 'block';
-            }
+            // function showSignaturePopup() {
+            //     document.getElementById('signature-popup').style.display = 'block';
+            // }
 
             // Add dragstart event listener to the draggable signature input
-            document.querySelectorAll('.draggable-input').forEach(function(element) {
-                element.addEventListener('dragend', function(event) {
-                    if (element.getAttribute('data-inputname') === 'Signature') {
-                        showSignaturePopup();
-                    }
-                });
-            });
-        });
+        //     document.querySelectorAll('.draggable-input').forEach(function(element) {
+        //         element.addEventListener('dragend', function(event) {
+        //             if (element.getAttribute('data-inputname') === 'Signature') {
+        //                 showSignaturePopup();
+        //             }
+        //         });
+        //     });
+        // });
     </script>
 
 

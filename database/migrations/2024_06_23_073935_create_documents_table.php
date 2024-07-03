@@ -20,6 +20,8 @@ class CreateDocumentsTable extends Migration
             $table->json('resep_email')->nullable();
             $table->string('document_name')->nullable();
             $table->json('draggable_inputs')->nullable();
+            $table->json('signature')->nullable();
+            $table->json('signatures')->nullable();
             $table->longText('chosen_file_image')->nullable();
             $table->text('message')->nullable();
             $table->string('status')->nullable();

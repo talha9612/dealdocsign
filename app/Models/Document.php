@@ -17,6 +17,8 @@ class Document extends Model
         'resep_name',
         'resep_email',
         'document_name',
+        'signature',
+        'signatures',
         'draggable_inputs',
         'chosen_file_image',
         'message',
