@@ -9,6 +9,16 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/document.css') }}">
     <style>
+                .loader{
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            background: url('{{ asset('assets/img/spinner2.gif') }}') 50% 50% no-repeat rgb(63 62 51 / 27%);
+            background-size: 120px
+        }
         /* Table styles */
         .table {
             width: 100%;
@@ -147,6 +157,7 @@
 </head>
 
 <body>
+    <div class="loader" style="display: none;"></div>
 
     <div class="container">
         <h2 style="text-align: center;">{{ $folder->name }}</h2><br><br>
@@ -221,13 +232,40 @@
                         '_token': '{{ csrf_token() }}',
                         'folder_id': null
                     },
+                    beforeSend: function(response){
+                        $('.loader').show();
+                    },
                     success: function(data) {
+                        swal("Success","Document Deleted to the folder",'success' ,{
+                            button:true,
+                            button:"OK",
+                            timer:3000,
+                        });
                         window.location.reload();
                     }
                 });
             });
         });
     </script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        @if (Session::has('success'))
+        <script>
+            swal("Success","{{ Session::get('success') }}",'success' ,{
+             button:true,
+             button:"OK",
+             timer:3000,
+            });
+        </script>
+        @endif
+        @if (Session::has('error'))
+        <script>
+            swal("Error","{{ Session::get('error') }}",'error' ,{
+             button:true,
+             button:"OK",
+             timer:3000,
+            });
+        </script>
+        @endif
 </body>
 
 </html>

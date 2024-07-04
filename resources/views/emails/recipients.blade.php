@@ -17,6 +17,244 @@
             border: 1px solid #ddd;
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
         }
+                .close-button {
+            display: none;
+            font-size: 18px;
+            font-weight: bold;
+            color: black;
+            padding: 2px 5px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .close-button:hover {
+            color: red;
+        }
+
+        .imagesDrag {
+            cursor: all-scroll;
+        }
+
+        #signature-pad {
+            display: none;
+        }
+
+        #back-button {
+            display: none;
+        }
+
+        .btn {
+            background-color: #04AA6D;
+            border: none;
+            color: white;
+            padding: 7px 10px;
+            border-radius: 3px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: #007BFF;
+        }
+
+        #signature-popup {
+            overflow-y: auto;
+            max-height: auto;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 25px;
+            right: 0;
+            background-color: #f9f9f9;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 5px 0;
+            display: none;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px 20px;
+            font-size: 14px;
+            color: #333;
+            text-decoration: none;
+            display: block;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f0f0f0;
+            color: #337ab7;
+        }
+
+        .dropdown-item:active {
+            background-color: #337ab7;
+            color: #fff;
+        }
+
+        .popup-content {
+            margin-top: 5%;
+            margin-left: 30%;
+        }
+
+        .field-value {
+            cursor: all-scroll;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .input-wrapper:hover .close-btn {
+            display: block;
+        }
+
+        .close-btn {
+            position: absolute;
+            right: 0;
+            font-size: 10px;
+            margin-top: -30px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .close-btn::before {
+            content: "\2716";
+            color: black;
+        }
+
+        .close-btn:hover::before {
+            color: red;
+        }
+
+        #signature-pad {
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            height: 300px;
+            cursor: crosshair;
+        }
+
+        .signature-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .left-section {
+            width: 45%;
+        }
+
+        .right-section {
+            width: 45%;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .right-section>div {
+            margin-bottom: 10px;
+        }
+
+        .right-section label {
+            font-weight: bold;
+        }
+
+        .signature-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+            margin-top: 4px;
+        }
+
+        #apply-design,
+        #clear-design {
+            display: block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #apply-design:hover,
+        #clear-design:hover {
+            background-color: #0056b3;
+        }
+
+        .error {
+            border: 1px solid red;
+        }
+
+        .error-message {
+            color: red;
+            font-size: 0.8em;
+        }
+
+        .step3-fields-controls {
+            width: 250px;
+            float: right;
+            background-color: #f0f0f0;
+            padding: 10px;
+            border-left: 1px solid #ddd;
+        }
+
+        .step3-fields-title {
+            margin-top: 0;
+        }
+
+        .step3-fields-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        #signature-preview {
+            padding-top: 5px;
+            margin: 5px;
+        }
+
+        .step3-field-btn {
+            display: block;
+            margin-bottom: 5px;
+            cursor: pointer;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            padding: 5px 10px;
+            border-radius: 3px;
+        }
+
+        .step3-field-btn.active {
+            background-color: #007bff;
+            color: #fff;
+        }
+
+        .step3-field-input {
+            width: 100%;
+            padding: 5px;
+            box-sizing: border-box;
+            margin-top: 5px;
+        }
+
+        .field-value {
+            border: none;
+            border-bottom: 1px solid #000;
+            /* Add desired color for the border */
+        }
     </style>
 </head>
 
@@ -914,7 +1152,25 @@
             });
         });
     </script>
+<script>
+    $(document).ready(function() {
+        $('#save-signature-btns').on('click', function() {
+            // Find the selected signature image
+            var selectedImage = $('input[name="selected_images"]:checked').val();
 
+            if (selectedImage) {
+                // Hide the signature form and show the selected image
+                $('#signature-form').hide();
+                $('#signature-preview').html('<img src="' + selectedImage + '" alt="Selected Signature" class="img-fluid">');
+
+                // Close the popup
+                closePopup();
+            } else {
+                alert('Please select a signature image.');
+            }
+        });
+    });
+</script>
 </body>
 
 </html>

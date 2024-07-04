@@ -9,9 +9,9 @@ use App\Models\Document;
 class HomeController extends Controller
 {
     public function dashboard(){
-        $data['total'] = Document::count();
-        $data['pending'] = Document::where('status' , 'pending')->count();
-        $data['completed'] = Document::where('status' , 'completed')->count();
+        $data['total'] = Document::where('user_id' , auth()->user()->id)->count();
+        $data['pending'] = Document::where(['status' => 'pending' , 'user_id' => auth()->user()->id])->count();
+        $data['completed'] = Document::where(['status' => 'completed' , 'user_id' => auth()->user()->id])->count();
         return view ('dashboard' ,$data);
     }
 

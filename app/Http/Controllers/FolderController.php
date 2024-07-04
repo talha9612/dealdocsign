@@ -28,9 +28,9 @@ class FolderController extends Controller
         ]);
 
         if(!empty($store->id)){
-            return redirect()->route('folders.index');
+            return redirect()->route('folders.index')->with('success' , 'Folder Created Successfully!');
         }else{
-            return back();
+            return redirect()->route('folders.index')->with('error' , 'Something went wrong');
         }
     }
 
@@ -49,18 +49,18 @@ class FolderController extends Controller
         ]);
 
         if($update > 0){
-            return redirect()->route('folders.index');
+            return redirect()->route('folders.index')->with('success' , 'Folder Updated Successfully!');
         }else{
-            return back();
+            return redirect()->route('folders.index')->with('error' , 'Something went wrong');
         }
     }
 
     public function destroy($id){
         $folder = Folder::where('id',$id)->delete();
         if($folder > 0){
-            return redirect()->route('folders.index');
+            return redirect()->route('folders.index')->with('success' , 'Folder Deleted Successfully!');
         }else{
-            return back();
+            return redirect()->route('folders.index')->with('error' , 'Something went wrong');
         }
     }
 

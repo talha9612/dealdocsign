@@ -118,7 +118,7 @@
                             <div class="dropdown-content">
                                 <a href="{{ route('folders.show', $folder->id) }}">View</a>
                                 <a href="{{ route('folders.edit', $folder->id) }}">Edit</a>
-                                <a href="#" onclick="event.preventDefault(); document.getElementById('delete-folder-{{ $folder->id }}').submit();">Delete</a>
+                                <a href="#" onclick="event.preventDefault(); event.stopPropagation(); document.getElementById('delete-folder-{{ $folder->id }}').submit();">Delete</a>
                             </div>
                         </div>
                         <p><b>{{ $folder->name }}</b></p>
@@ -134,6 +134,25 @@
         @endforelse
         </div>
     </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    @if (Session::has('success'))
+    <script>
+        swal("Success","{{ Session::get('success') }}",'success' ,{
+         button:true,
+         button:"OK",
+         timer:3000,
+        });
+    </script>
+    @endif
+    @if (Session::has('error'))
+    <script>
+        swal("Error","{{ Session::get('error') }}",'error' ,{
+         button:true,
+         button:"OK",
+         timer:3000,
+        });
+    </script>
+    @endif
 </body>
 
 </html>

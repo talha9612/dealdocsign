@@ -12,7 +12,7 @@ use TCPDF;
 class DocumentController extends Controller
 {
     public function index(){
-        $data['documents'] = Document::where('user_id' , auth()->user()->id)->get();
+        $data['documents'] = Document::where('user_id' , auth()->user()->id)->orderBy('id','DESC')->get();
         $data['folders'] = Folder::where('user_id' , auth()->user()->id)->get();
         return view('document.index' ,$data);
     }
@@ -72,13 +72,13 @@ class DocumentController extends Controller
     public function softDelete($id){
         $document = Document::where('id',$id)->delete();
 
-        return back();
+        return redirect()->back()->with('success' , 'Document Deleted Successfully!');
     }
 
     public function delete($id){
         Document::where('id',$id)->forceDelete();
 
-        return back();
+        return redirect()->back()->with('success' , 'Document Deleted Successfully!');
     }
 
 
@@ -90,14 +90,14 @@ class DocumentController extends Controller
 
 
     public function template(){
-        $data['documents'] = Document::where(['user_id' => auth()->user()->id , 'status' => 'completed'])->get();
+        $data['documents'] = Document::where(['user_id' => auth()->user()->id , 'status' => 'completed'])->orderBy('id','DESC')->get();
         return view('document.template' ,$data);
     }
 
     public function restore($id){
 
         Document::whereId($id)->restore();
-        return back();
+        return redirect()->back()->with('success' , 'Document Restore Successfully!');
 
     }
 

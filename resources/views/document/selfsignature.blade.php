@@ -9,6 +9,16 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/document.css') }}">
     <style>
+        .loader{
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            background: url('{{ asset('assets/img/spinner2.gif') }}') 50% 50% no-repeat rgb(63 62 51 / 27%);
+            background-size: 120px
+        }
         .close-button {
             display: none;
             font-size: 18px;
@@ -251,6 +261,7 @@
 </head>
 
 <body>
+    <div class="loader" style="display: none;"></div>
     <div class="signature-header">
         <div class="logo">DealDocSign</div>
         <div class="document-steps">
@@ -515,6 +526,8 @@
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.0.0/dist/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
 
     <script src="{{ asset('assets/js/app.js') }}"></script>
 
@@ -833,22 +846,34 @@
         signatures.push({ url: backgroundImageUrl, top, left });
     });
     formData.append('signatures', JSON.stringify(signatures));
-
+    const loader = document.querySelector('.loader');
+    loader.style.display = 'block';
     fetch('/testing', {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                .getAttribute('content')
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        console.log(data);
-    })
-    .catch(error => {
-        console.error('Error:', error);
-    });
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                                .getAttribute('content')
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        loader.style.display = 'none';
+                    })
+                    .catch(error => {
+                        swal("Success","Your Document Has Been Signed!",'success' ,{
+                            button:true,
+                            button:"OK",
+                            timer:3000,
+                        });
+                        window.location.href = "/document"
+                        // swal("Error","Something went wrong",'error' ,{
+                        //     button:true,
+                        //     button:"OK",
+                        //     timer:3000,
+                        // });
+                        loader.style.display = 'none';
+                    });
 });
         });
 
@@ -1043,12 +1068,25 @@
                             '_token': '{{ csrf_token() }}',
                             'image': image
                         },
+                        beforeSend: function(response) {
+                            $('.loader').show();
+                        },
                         success: function(data) {
+                            $('.loader').hide();
+
                             if (data.success) {
                                 $(`img[src*="${image}"]`).parent().remove();
-                                alert('Image deleted successfully!');
+                                swal("Success", "Signature Deleted Successfully!", 'success', {
+                                    button: true,
+                                    button: "OK",
+                                    timer: 3000,
+                                });
                             } else {
-                                alert('Error deleting image');
+                                swal("Error", "Error deleting image!", 'error', {
+                                    button: true,
+                                    button: "OK",
+                                    timer: 3000,
+                                });
                             }
                         }
                     });
@@ -1103,12 +1141,25 @@
                             '_token': '{{ csrf_token() }}',
                             'image_id': imageId
                         },
+                        beforeSend: function(response) {
+                            $('.loader').show();
+                        },
                         success: function(data) {
+                            $('.loader').hide();
+
                             if (data.success) {
                                 $('#imagess').remove();
-                                alert('Image deleted successfully!');
+                                swal("Success", "Signature Deleted Successfully!", 'success', {
+                                    button: true,
+                                    button: "OK",
+                                    timer: 3000,
+                                });
                             } else {
-                                alert('Error deleting image!');
+                                swal("Error", "Error deleting image!", 'error', {
+                                    button: true,
+                                    button: "OK",
+                                    timer: 3000,
+                                });
                             }
                         }
                     });

@@ -9,6 +9,16 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/document.css') }}">
     <style>
+        .loader{
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            background: url('{{ asset('assets/img/spinner2.gif') }}') 50% 50% no-repeat rgb(63 62 51 / 27%);
+            background-size: 120px
+        }
         /* Table styles */
         .table {
             width: 100%;
@@ -189,7 +199,7 @@
 </head>
 
 <body>
-
+    <div class="loader" style="display: none;"></div>
     <div class="container">
         <table class="table table-bordered table-hover">
             <thead>
@@ -256,7 +266,7 @@
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.0.0/dist/html2canvas.min.js"></script>
-
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="{{ asset('assets/js/app.js') }}"></script>
     <script>
         $('.move-to').hover(function() {
@@ -271,6 +281,7 @@
                 e.preventDefault();
                 var folderId = $(this).data('folder-id');
                 var documentId = $(this).data('document-id');
+                var folderName = $(this).text();
                 $.ajax({
                     type: 'POST',
                     url: '{{ route('document.update-folder') }}',
@@ -279,35 +290,40 @@
                         'folder_id': folderId,
                         'document_id': documentId
                     },
+                    beforeSend: function(response){
+                        $('.loader').show();
+                    },
                     success: function(response) {
+                        $('.loader').hide();
                         console.log(response);
-                        // Update the UI if needed
+                        swal("Success","Document moved to folder '" + folderName + "'",'success' ,{
+                        button:true,
+                        button:"OK",
+                        timer:3000,
+                    });
                     }
                 });
             });
         });
-    </script><script>
-    $(document).ready(function() {
-        $('.move-to-folder').on('click', function(e) {
-            e.preventDefault();
-            var folderId = $(this).data('folder-id');
-            var documentId = $(this).data('document-id');
-            $.ajax({
-                type: 'POST',
-                url: '{{ route('document.update-folder') }}',
-                data: {
-                    '_token': '{{ csrf_token() }}',
-                    'folder_id': folderId,
-                    'document_id': documentId
-                },
-                success: function(response) {
-                    console.log(response);
-                    // Update the UI if needed
-                }
+    </script>
+        @if (Session::has('success'))
+        <script>
+            swal("Success","{{ Session::get('success') }}",'success' ,{
+             button:true,
+             button:"OK",
+             timer:3000,
             });
-        });
-    });
-</script>
+        </script>
+        @endif
+        @if (Session::has('error'))
+        <script>
+            swal("Error","{{ Session::get('error') }}",'error' ,{
+             button:true,
+             button:"OK",
+             timer:3000,
+            });
+        </script>
+        @endif
 </body>
 
 </html>
