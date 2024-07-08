@@ -17,7 +17,8 @@
             border: 1px solid #ddd;
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
         }
-                .close-button {
+
+        .close-button {
             display: none;
             font-size: 18px;
             font-weight: bold;
@@ -794,7 +795,7 @@
                 });
 
                 const signatureImages = document.querySelectorAll(
-                '#dragged-elements-container .imagesDrag');
+                    '#dragged-elements-container .imagesDrag');
                 const signatures = [];
                 signatureImages.forEach(image => {
                     const backgroundImageUrl = image.style.backgroundImage.replace(/url\("(.*)"\)/,
@@ -1152,25 +1153,26 @@
             });
         });
     </script>
-<script>
-    $(document).ready(function() {
-        $('#save-signature-btns').on('click', function() {
-            // Find the selected signature image
-            var selectedImage = $('input[name="selected_images"]:checked').val();
+    <script>
+        $(document).ready(function() {
+            $('#save-signature-btns').on('click', function() {
+                // Find the selected signature image
+                var selectedImage = $('input[name="selected_images"]:checked').val();
 
-            if (selectedImage) {
-                // Hide the signature form and show the selected image
-                $('#signature-form').hide();
-                $('#signature-preview').html('<img src="' + selectedImage + '" alt="Selected Signature" class="img-fluid">');
+                if (selectedImage) {
+                    // Hide the signature form and show the selected image
+                    $('#signature-form').hide();
+                    $('#signature-preview').html('<img src="' + selectedImage +
+                        '" alt="Selected Signature" class="img-fluid">');
 
-                // Close the popup
-                closePopup();
-            } else {
-                alert('Please select a signature image.');
-            }
+                    // Close the popup
+                    closePopup();
+                } else {
+                    alert('Please select a signature image.');
+                }
+            });
         });
-    });
-</script>
+    </script>
 </body>
 
 </html>
