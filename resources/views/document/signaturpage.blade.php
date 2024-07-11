@@ -5,262 +5,12 @@
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CocoSign Dashboard</title>
+    <title>DealDocSign Dashboard</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/document.css') }}">
-    <style>
-        .loader{
-            position: fixed;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 9999;
-            background: url('{{ asset('assets/img/spinner2.gif') }}') 50% 50% no-repeat rgb(63 62 51 / 27%);
-            background-size: 120px
-        }
-        .close-button {
-            display: none;
-            font-size: 18px;
-            font-weight: bold;
-            color: black;
-            padding: 2px 5px;
-            border-radius: 50%;
-            cursor: pointer;
-        }
-
-        .close-button:hover {
-            color: red;
-        }
-
-        .imagesDrag {
-            cursor: all-scroll;
-        }
-
-        #signature-pad {
-            display: none;
-        }
-
-        #back-button {
-            display: none;
-        }
-
-        .btn {
-            background-color: #04AA6D;
-            border: none;
-            color: white;
-            padding: 7px 10px;
-            border-radius: 3px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            margin: 4px 2px;
-            cursor: pointer;
-        }
-
-        .btn-primary {
-            background-color: #007BFF;
-        }
-
-        #signature-popup {
-            overflow-y: auto;
-            max-height: auto;
-        }
-
-        .dropdown-menu {
-            position: absolute;
-            top: 25px;
-            right: 0;
-            background-color: #f9f9f9;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            padding: 5px 0;
-            display: none;
-        }
-
-        .dropdown-menu.show {
-            display: block;
-        }
-
-        .dropdown-item {
-            padding: 10px 20px;
-            font-size: 14px;
-            color: #333;
-            text-decoration: none;
-            display: block;
-        }
-
-        .dropdown-item:hover {
-            background-color: #f0f0f0;
-            color: #337ab7;
-        }
-
-        .dropdown-item:active {
-            background-color: #337ab7;
-            color: #fff;
-        }
-
-        .popup-content {
-            margin-top: 5%;
-            margin-left: 30%;
-        }
-
-        .field-value {
-            cursor: all-scroll;
-        }
-
-        .input-wrapper {
-            position: relative;
-            display: inline-block;
-        }
-
-        .input-wrapper:hover .close-btn {
-            display: block;
-        }
-
-        .close-btn {
-            position: absolute;
-            right: 0;
-            font-size: 10px;
-            margin-top: -30px;
-            cursor: pointer;
-            display: none;
-        }
-
-        .close-btn::before {
-            content: "\2716";
-            color: black;
-        }
-
-        .close-btn:hover::before {
-            color: red;
-        }
-
-        #signature-pad {
-            border: 1px solid #ced4da;
-            border-radius: 4px;
-            height: 300px;
-            cursor: crosshair;
-        }
-
-        .signature-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 20px;
-        }
-
-        .left-section {
-            width: 45%;
-        }
-
-        .right-section {
-            width: 45%;
-            background-color: #f9f9f9;
-            padding: 15px;
-            border-radius: 5px;
-            box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
-        }
-
-        .right-section>div {
-            margin-bottom: 10px;
-        }
-
-        .right-section label {
-            font-weight: bold;
-        }
-
-        .signature-input {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
-            font-size: 16px;
-            margin-top: 4px;
-        }
-
-        #apply-design,
-        #clear-design {
-            display: block;
-            margin-top: 20px;
-            padding: 10px 20px;
-            background-color: #007bff;
-            color: #fff;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        }
-
-        #apply-design:hover,
-        #clear-design:hover {
-            background-color: #0056b3;
-        }
-
-        .error {
-            border: 1px solid red;
-        }
-
-        .error-message {
-            color: red;
-            font-size: 0.8em;
-        }
-
-        .step3-fields-controls {
-            width: 250px;
-            float: right;
-            background-color: #f0f0f0;
-            padding: 10px;
-            border-left: 1px solid #ddd;
-        }
-
-        .step3-fields-title {
-            margin-top: 0;
-        }
-
-        .step3-fields-list {
-            list-style: none;
-            padding: 0;
-        }
-
-        #signature-preview {
-            padding-top: 5px;
-            margin: 5px;
-        }
-
-        .step3-field-btn {
-            display: block;
-            margin-bottom: 5px;
-            cursor: pointer;
-            background-color: #fff;
-            border: 1px solid #ccc;
-            padding: 5px 10px;
-            border-radius: 3px;
-        }
-
-        .step3-field-btn.active {
-            background-color: #007bff;
-            color: #fff;
-        }
-
-        .step3-field-input {
-            width: 100%;
-            padding: 5px;
-            box-sizing: border-box;
-            margin-top: 5px;
-        }
-
-        .field-value {
-            border: none;
-            border-bottom: 1px solid #000;
-            /* Add desired color for the border */
-        }
-    </style>
 </head>
 
-<body>
+<body class="signature-page">
     <div class="loader" style="display: none;"></div>
     <div class="signature-header">
         <div class="logo">DealDocSign</div>
@@ -321,7 +71,6 @@
                                     <option value="Kaushan Script, cursive">Kaushan Script</option>
                                     <option value="Luminari">Luminari</option>
                                     <option value="Trattatello">Trattatello</option>
-                                    <!-- Add more cursive font options as needed -->
                                 </select>
                             </div>
                             <div>
@@ -454,16 +203,20 @@
                 </form>
             </div>
         </div>
+    </div>
 
 
-
-        <!-- Step 3: Add Fields -->
-        <div class="document-step document-step-3">
-            <div class="document-section document-section-3">
-                <h2 class="step3-title">Add Fields</h2>
-            </div>
-            <form id="document-form-step-3" class="document-form-step-3">
-                <div class="document-fields-box step3-fields-box">
+    <!-- Step 3: Add Fields -->
+    <div class="document-step document-step-3">
+        <div class="document-section document-section-3">
+        </div>
+        <form id="document-form-step-3" class="document-form-step-3">
+            <div class="document-fields-box step3-fields-box">
+                <div class="step3-file-preview" id="dragged-elements-container">
+                    <img id="chosen-file-image" src="#" alt="Selected File Preview" ondrop="drop(event)"
+                        ondragover="allowDrop(event)">
+                </div>
+                <div class="drag-fields-section">
                     <div class="step3-fields-header">
                         <h3 class="step3-recipients-title">Recipients</h3>
                         <div class="step3-recipient">
@@ -509,56 +262,48 @@
                                     data-inputname="Text" data-inputtype="text">
                                     <input type="text" class="field-value" placeholder="Text">
                                 </div>
-                                <div class="draggable-input" draggable="true" ondragstart="drag(event)"
-                                    data-inputname="Checkbox" data-inputtype="checkbox">
-                                    <input type="checkbox" class="field-value">
-                                </div>
-
 
                             </div>
                         </div>
                     </div>
-                    <div class="step3-file-preview" id="dragged-elements-container">
-                        <img id="chosen-file-image" src="#" alt="Selected File Preview" ondrop="drop(event)"
-                            ondragover="allowDrop(event)">
-                    </div>
                 </div>
-                <div class="document-controls step3-controls">
-                    <button type="button" class="document-prev-btn step3-prev-btn">Previous step</button>
-                    <button type="button" class="document-next-btn step3-next-btn">Next</button>
-                </div>
-            </form>
-        </div>
+
+            </div>
+            <div class="document-controls step3-controls">
+                <button type="button" class="document-prev-btn step3-prev-btn">Previous step</button>
+                <button type="button" class="document-next-btn step3-next-btn">Next</button>
+            </div>
+        </form>
     </div>
 
-    <!-- Step 4: Review & Send -->
-    <div class="document-step document-step-4">
-        <div class="document-section document-section-4">
-            <h2 class="document-step-title">Review and Send</h2>
-            <form id="document-form-step-4" class="document-form-step-4">
-                <div class="document-review-container">
-                    <div class="document-message">
-                        <label for="document-name" class="document-label">Document Name *</label>
-                        <input type="text" id="document-name" class="document-input" required
-                            name="document-name">
-                        <span class="characters-remaining">Characters remaining: 72</span>
+    <div class="document-container">
+        <div class="document-step document-step-4">
+            <div class="document-section document-section-4">
+                <h2 class="document-step-title">Review and Send</h2>
+                <form id="document-form-step-4" class="document-form-step-4">
+                    <div class="document-review-container">
+                        <div class="document-message">
+                            <label for="document-name" class="document-label">Document Name *</label>
+                            <input type="text" id="document-name" class="document-input" required
+                                name="document-name">
+                            <span class="characters-remaining">Characters remaining: 72</span>
+                        </div>
+                        <div class="document-email-message">
+                            <label for="email-message" class="document-label"> Message (Optional)</label>
+                            <textarea id="email-message" class="document-textarea" name="message"></textarea>
+                            <span class="characters-remaining">Characters remaining: 512</span>
+                        </div>
+                        <div class="document-more-settings">
+                            <a href="#" class="more-settings-link">More Setting ></a>
+                        </div>
+                        <div class="document-controls">
+                            <button type="button" class="document-prev-btn">Previous step</button>
+                            <button type="submit" class="document-send-btn">Send</button>
+                        </div>
                     </div>
-                    <div class="document-email-message">
-                        <label for="email-message" class="document-label"> Message (Optional)</label>
-                        <textarea id="email-message" class="document-textarea" name="message"></textarea>
-                        <span class="characters-remaining">Characters remaining: 512</span>
-                    </div>
-                    <div class="document-more-settings">
-                        <a href="#" class="more-settings-link">More Setting ></a>
-                    </div>
-                    <div class="document-controls">
-                        <button type="button" class="document-prev-btn">Previous step</button>
-                        <button type="submit" class="document-send-btn">Send</button>
-                    </div>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
-    </div>
     </div>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -568,24 +313,26 @@
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.0.0/dist/html2canvas.min.js"></script>
 
     <script src="{{ asset('assets/js/app.js') }}"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"
+        integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     @if (Session::has('success'))
-    <script>
-        swal("Success","{{ Session::get('success') }}",'success' ,{
-         button:true,
-         button:"OK",
-         timer:3000,
-        });
-    </script>
+        <script>
+            swal("Success", "{{ Session::get('success') }}", 'success', {
+                button: true,
+                button: "OK",
+                timer: 3000,
+            });
+        </script>
     @endif
     @if (Session::has('error'))
-    <script>
-        swal("Error","{{ Session::get('error') }}",'error' ,{
-         button:true,
-         button:"OK",
-         timer:3000,
-        });
-    </script>
+        <script>
+            swal("Error", "{{ Session::get('error') }}", 'error', {
+                button: true,
+                button: "OK",
+                timer: 3000,
+            });
+        </script>
     @endif
     <script>
         document.getElementById('document-choose-file').addEventListener('change', function(event) {
@@ -659,36 +406,36 @@
         }
 
         function drop(event) {
-    event.preventDefault();
-    var inputName = event.dataTransfer.getData("inputName");
-    var inputType = event.dataTransfer.getData("inputType");
+            event.preventDefault();
+            var inputName = event.dataTransfer.getData("inputName");
+            var inputType = event.dataTransfer.getData("inputType");
 
-  
-        var newInput = document.createElement('INPUT');
-        newInput.type = inputType;
-        newInput.className = 'field-value';
-        newInput.placeholder = inputName;
-        newInput.readOnly = true;
 
-        var inputWrapper = document.createElement('DIV');
-        inputWrapper.className = 'input-wrapper';
-        inputWrapper.appendChild(newInput);
+            var newInput = document.createElement('INPUT');
+            newInput.type = inputType;
+            newInput.className = 'field-value';
+            newInput.placeholder = inputName;
+            newInput.readOnly = true;
 
-        var closeBtn = document.createElement('SPAN');
-        closeBtn.className = 'close-btn';
-        closeBtn.onclick = function() {
-            inputWrapper.parentNode.removeChild(inputWrapper);
-        };
-        inputWrapper.appendChild(closeBtn);
+            var inputWrapper = document.createElement('DIV');
+            inputWrapper.className = 'input-wrapper';
+            inputWrapper.appendChild(newInput);
 
-        inputWrapper.style.position = 'absolute';
-        inputWrapper.style.left = event.clientX + 'px';
-        inputWrapper.style.top = event.clientY + 'px';
-        makeDraggable(inputWrapper);
+            var closeBtn = document.createElement('SPAN');
+            closeBtn.className = 'close-btn';
+            closeBtn.onclick = function() {
+                inputWrapper.parentNode.removeChild(inputWrapper);
+            };
+            inputWrapper.appendChild(closeBtn);
 
-        var draggedElementsContainer = document.getElementById('dragged-elements-container');
-        draggedElementsContainer.appendChild(inputWrapper);
-}
+            inputWrapper.style.position = 'absolute';
+            inputWrapper.style.left = event.clientX + 'px';
+            inputWrapper.style.top = event.clientY + 'px';
+            makeDraggable(inputWrapper);
+
+            var draggedElementsContainer = document.getElementById('dragged-elements-container');
+            draggedElementsContainer.appendChild(inputWrapper);
+        }
 
         document.getElementById('save-signature-btns').addEventListener('click', function(event) {
             var selectedImage = document.querySelector('input[name="selected_images"]:checked').value;
@@ -842,46 +589,46 @@
                 event.preventDefault();
 
                 const formData = new FormData();
-const resepNames = document.querySelectorAll('input[name="resep_name[]"]');
-const resepEmails = document.querySelectorAll('input[name="resep_email[]"]');
-const documentName = document.querySelector('input[name="document-name"]').value;
-const chosenFileImage = document.getElementById('chosen-file-image').src;
-const message = document.getElementById('email-message').value;
+                const resepNames = document.querySelectorAll('input[name="resep_name[]"]');
+                const resepEmails = document.querySelectorAll('input[name="resep_email[]"]');
+                const documentName = document.querySelector('input[name="document-name"]').value;
+                const chosenFileImage = document.getElementById('chosen-file-image').src;
+                const message = document.getElementById('email-message').value;
 
-resepNames.forEach((input) => {
-    formData.append('resep_name[]', input.value);
-});
+                resepNames.forEach((input) => {
+                    formData.append('resep_name[]', input.value);
+                });
 
-resepEmails.forEach((input) => {
-    formData.append('resep_email[]', input.value);
-});
-formData.append('document_name', documentName);
-formData.append('chosen_file_image', chosenFileImage);
-formData.append('message', message);
+                resepEmails.forEach((input) => {
+                    formData.append('resep_email[]', input.value);
+                });
+                formData.append('document_name', documentName);
+                formData.append('chosen_file_image', chosenFileImage);
+                formData.append('message', message);
 
-const draggableInputs = document.querySelectorAll(
-    '#dragged-elements-container .field-value');
-draggableInputs.forEach(input => {
-    if (input.placeholder === 'Signature') {
-        formData.append('signature', JSON.stringify({
-            type: input.type,
-            placeholder: input.placeholder,
-            value: input.value,
-            top: input.parentNode.style.top,
-            left: input.parentNode.style.left
-        }));
-    } else {
-        formData.append('draggable_inputs[]', JSON.stringify({
-            type: input.type,
-            placeholder: input.placeholder,
-            value: input.value,
-            top: input.parentNode.style.top,
-            left: input.parentNode.style.left
-        }));
-    }
-});
+                const draggableInputs = document.querySelectorAll(
+                    '#dragged-elements-container .field-value');
+                draggableInputs.forEach(input => {
+                    if (input.placeholder === 'Signature') {
+                        formData.append('signature', JSON.stringify({
+                            type: input.type,
+                            placeholder: input.placeholder,
+                            value: input.value,
+                            top: input.parentNode.style.top,
+                            left: input.parentNode.style.left
+                        }));
+                    } else {
+                        formData.append('draggable_inputs[]', JSON.stringify({
+                            type: input.type,
+                            placeholder: input.placeholder,
+                            value: input.value,
+                            top: input.parentNode.style.top,
+                            left: input.parentNode.style.left
+                        }));
+                    }
+                });
 
-const loader = document.querySelector('.loader');
+                const loader = document.querySelector('.loader');
                 loader.style.display = 'block';
                 fetch('/testing', {
                         method: 'POST',
@@ -896,10 +643,10 @@ const loader = document.querySelector('.loader');
                         loader.style.display = 'none';
                     })
                     .catch(error => {
-                        swal("Success","Your document has been sent.",'success' ,{
-                            button:true,
-                            button:"OK",
-                            timer:3000,
+                        swal("Success", "Your document has been sent.", 'success', {
+                            button: true,
+                            button: "OK",
+                            timer: 3000,
                         });
                         window.location.href = "/document"
                         // swal("Error","Something went wrong",'error' ,{
@@ -1047,12 +794,12 @@ const loader = document.querySelector('.loader');
     </script>
     <script>
         // document.addEventListener('DOMContentLoaded', function() {
-            // Function to show the signature popup
-            // function showSignaturePopup() {
-            //     document.getElementById('signature-popup').style.display = 'block';
-            // }
+        // Function to show the signature popup
+        // function showSignaturePopup() {
+        //     document.getElementById('signature-popup').style.display = 'block';
+        // }
 
-            // Add dragstart event listener to the draggable signature input
+        // Add dragstart event listener to the draggable signature input
         //     document.querySelectorAll('.draggable-input').forEach(function(element) {
         //         element.addEventListener('dragend', function(event) {
         //             if (element.getAttribute('data-inputname') === 'Signature') {
@@ -1103,15 +850,15 @@ const loader = document.querySelector('.loader');
                             '_token': '{{ csrf_token() }}',
                             'image': image
                         },
-                        beforeSend: function(response){
+                        beforeSend: function(response) {
                             $('.loader').show();
                         },
                         success: function(data) {
                             $('.loader').hide();
-                            swal("Success","Signature Deleted Successfully!",'success' ,{
-                                button:true,
-                                button:"OK",
-                                timer:3000,
+                            swal("Success", "Signature Deleted Successfully!", 'success', {
+                                button: true,
+                                button: "OK",
+                                timer: 3000,
                             });
                             if (data.success) {
                                 $(`img[src*="${image}"]`).parent().remove();
@@ -1172,15 +919,15 @@ const loader = document.querySelector('.loader');
                             '_token': '{{ csrf_token() }}',
                             'image_id': imageId
                         },
-                        beforeSend: function(response){
+                        beforeSend: function(response) {
                             $('.loader').show();
                         },
                         success: function(data) {
                             $('.loader').hide();
-                            swal("Success","Signature Deleted Successfully!",'success' ,{
-                                button:true,
-                                button:"OK",
-                                timer:3000,
+                            swal("Success", "Signature Deleted Successfully!", 'success', {
+                                button: true,
+                                button: "OK",
+                                timer: 3000,
                             });
                             if (data.success) {
                                 $('#imagess').remove();
@@ -1240,7 +987,7 @@ const loader = document.querySelector('.loader');
                                     <option value="needs-to-sign">Needs to Sign</option>
                                 </select>
                             </div>
-                            <div class="recp-field">
+                            <div class="recp-field remove-recp">
                                 <button type="button" class="remove-btn">x</button>
                             </div>
                         </div>

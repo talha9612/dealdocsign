@@ -1,3 +1,5 @@
+@extends('layouts.app')
+@section('content')
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,105 +7,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Document</title>
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
-    <style>
-        .container {
-            max-width: 800px;
-            margin: 40px auto;
-            padding: 20px;
-            background-color: #f9f9f9;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
-
-        .card {
-            cursor: pointer;
-            width: 300px;
-            background-color: #fff;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            margin: 20px;
-        }
-
-        .card.card-header {
-            background-color: #f7f7f7;
-            padding: 10px;
-            border-bottom: 1px solid #ddd;
-        }
-
-        .card.card-body {
-            padding: 20px;
-        }
-
-        /* Button styles */
-        .btn {
-            /* Reset button styles */
-            border: none;
-            padding: 10px 20px;
-            text-decoration: none;
-            font-size: 16px;
-            cursor: pointer;
-            border-radius: 5px;
-        }
-
-        /* Primary button styles */
-        .btn-primary {
-            background-color: #337ab7;
-            /* Blue color */
-            color: #ffffff;
-            /* White text color */
-        }
-
-        .btn-primary:hover {
-            background-color: #23527c;
-            /* Darker blue color on hover */
-        }
-
-        /* Dropdown styles */
-        .dropdown {
-            position: relative;
-            display: inline-block;
-            float: right;
-        }
-
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            background-color: #f9f9f9;
-            min-width: 160px;
-            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
-            z-index: 1;
-        }
-
-        .dropdown-content a {
-            color: black;
-            padding: 12px 16px;
-            text-decoration: none;
-            display: block;
-        }
-
-        .dropdown-content a:hover {
-            background-color: #f1f1f1;
-        }
-
-        .dropdown:hover .dropdown-content {
-            display: block;
-        }
-
-        .dropdown:hover .fa-ellipsis-v {
-            color: #337ab7;
-        }
-        .card:hover {
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
-}
-    </style>
+    <link rel="stylesheet" href="{{ asset('assets/css/main.css') }}">
 </head>
 
-<body>
+<body class="folder-page">
     <div class="container">
         <div style="float: right;">
             <a class="btn btn-primary" href="{{ route('folders.create') }}">Create Folder</a>
@@ -156,3 +64,4 @@
 </body>
 
 </html>
+@endsection
