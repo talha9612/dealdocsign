@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/document.css') }}">
     <style>
-        .loader{
+        .loader {
             position: fixed;
             left: 0;
             top: 0;
@@ -19,6 +19,7 @@
             background: url('{{ asset('assets/img/spinner2.gif') }}') 50% 50% no-repeat rgb(63 62 51 / 27%);
             background-size: 120px
         }
+
         .close-button {
             display: none;
             font-size: 18px;
@@ -253,14 +254,14 @@
     </style>
 </head>
 
-<body>
+<body class="self-sign">
     <div class="loader" style="display: none;"></div>
     <div class="signature-header">
         <div class="logo">DealDocSign</div>
         <div class="document-steps">
             <div class="document-step-indicator document-step-indicator-1 completed">1 Add Documents</div>
             <div class="document-step-indicator document-step-indicator-2">2 Add Fields</div>
-            <div class="document-step-indicator document-step-indicator-3">3 Review & Send</div>
+            <div class="document-step-indicator document-step-indicator-3">3 Review & Save</div>
         </div>
         <div class="profile">
             <div class="user-info">{{ Auth::user()->username }} <i class="fas fa-user-circle"></i></div>
@@ -405,18 +406,17 @@
                 </form>
             </div>
         </div>
-
-
-
-
-
-        <!-- Step 3: Add Fields -->
-        <div class="document-step document-step-2">
-            <div class="document-section document-section-3">
-                <h2 class="step3-title">Add Fields</h2>
-            </div>
-            <form id="document-form-step-3" class="document-form-step-3">
-                <div class="document-fields-box step2-fields-box">
+    </div>
+    <div class="document-step document-step-2">
+        <div class="document-section document-section-3">
+        </div>
+        <form id="document-form-step-3" class="document-form-step-3">
+            <div class="document-fields-box step3-fields-box">
+                <div class="step3-file-preview" id="dragged-elements-container">
+                    <img id="chosen-file-image" src="#" alt="Selected File Preview" ondrop="drop(event)"
+                        ondragover="allowDrop(event)">
+                </div>
+                <div class="drag-fields-section">
                     <div class="step3-fields-header">
                         <h3 class="step3-recipients-title">Recipients</h3>
                         <div class="step3-recipient">
@@ -462,64 +462,62 @@
                                     data-inputname="Text" data-inputtype="text">
                                     <input type="text" class="field-value" placeholder="Text">
                                 </div>
-                                <div class="draggable-input" draggable="true" ondragstart="drag(event)"
-                                    data-inputname="Checkbox" data-inputtype="checkbox">
-                                    <input type="checkbox" class="field-value">
-                                </div>
-
 
                             </div>
                         </div>
                     </div>
-                    <div class="step3-file-preview" id="dragged-elements-container">
-                        <img id="chosen-file-image" src="#" alt="Selected File Preview" ondrop="drop(event)"
-                            ondragover="allowDrop(event)">
-                    </div>
                 </div>
-                <div class="document-controls step3-controls">
-                    <button type="button" class="document-prev-btn step3-prev-btn">Previous step</button>
-                    <button type="button" class="document-next-btn step3-next-btn">Next</button>
-                </div>
-            </form>
-        </div>
-    </div>
 
-    <!-- Step 4: Review & Send -->
-    <div class="document-step document-step-3">
-        <div class="document-section document-section-3">
-            <h2 class="document-step-title">Review and Send</h2>
-            <form id="document-form-step-4" class="document-form-step-3">
-                <div class="document-review-container">
-                    <div class="document-message">
-                        <label for="document-name" class="document-label">Document Name *</label>
-                        <input type="text" id="document-name" class="document-input" required
-                            name="document-name">
-                        <span class="characters-remaining">Characters remaining: 72</span>
-                    </div>
-                    <div class="document-email-message">
-                        <label for="email-message" class="document-label"> Message (Optional)</label>
-                        <textarea id="email-message" class="document-textarea" name="message"></textarea>
-                        <span class="characters-remaining">Characters remaining: 512</span>
-                    </div>
-                    <div class="document-more-settings">
-                        <a href="#" class="more-settings-link">More Setting ></a>
-                    </div>
-                    <div class="document-controls">
-                        <button type="button" class="document-prev-btn">Previous step</button>
-                        <button type="submit" class="document-send-btn">Send</button>
-                    </div>
+            </div>
+            <div class="document-controls step3-controls">
+                <button type="button" class="document-prev-btn step3-prev-btn">Previous step</button>
+                <button type="button" class="document-next-btn step3-next-btn">Next</button>
+            </div>
+        </form>
+    </div>
+    <!-- Step 3: Add Fields -->
+
+
+    <div class="document-container">
+        <!-- Step 4: Review & Send -->
+        <div class="document-step document-step-3">
+            <div class="document-section document-section-4">
+                <div class="step4-head">
+                   <p>Message to Recipients</p>
+                   <button>Preview</button>
                 </div>
-            </form>
+                <form id="document-form-step-4" class="document-form-step-4">
+                    <div class="document-review-container">
+                        <div class="document-message">
+                            <label for="document-name" class="document-label">Document Name *</label>
+                            <input type="text" id="document-name" class="document-input" required
+                                name="document-name">
+                            <span class="characters-remaining">Characters remaining: 72</span>
+                        </div>
+                        <div class="document-email-message">
+                            <label for="email-message" class="document-label"> Message (Optional)</label>
+                            <textarea id="email-message" class="document-textarea" name="message"></textarea>
+                            <span class="characters-remaining">Characters remaining: 512</span>
+                        </div>
+                        <div class="document-controls">
+                            <button type="button" class="document-prev-btn">Previous step</button>
+                            <button type="submit" class="document-send-btn">Send</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
-    </div>
+    
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.0.0/dist/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"
+        integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
 
     <script src="{{ asset('assets/js/app.js') }}"></script>
@@ -798,50 +796,56 @@
             inputWrappers.forEach(makeDraggable);
 
             document.querySelector('.document-send-btn').addEventListener('click', function(event) {
-    event.preventDefault();
+                event.preventDefault();
 
-    const formData = new FormData();
-    const resepNames = document.querySelectorAll('input[name="resep_name[]"]');
-    const resepEmails = document.querySelectorAll('input[name="resep_email[]"]');
-    const documentName = document.querySelector('input[name="document-name"]').value;
-    const chosenFileImage = document.getElementById('chosen-file-image').src;
-    const message = document.getElementById('email-message').value;
+                const formData = new FormData();
+                const resepNames = document.querySelectorAll('input[name="resep_name[]"]');
+                const resepEmails = document.querySelectorAll('input[name="resep_email[]"]');
+                const documentName = document.querySelector('input[name="document-name"]').value;
+                const chosenFileImage = document.getElementById('chosen-file-image').src;
+                const message = document.getElementById('email-message').value;
 
-    resepNames.forEach((input) => {
-        formData.append('resep_name[]', input.value);
-    });
+                resepNames.forEach((input) => {
+                    formData.append('resep_name[]', input.value);
+                });
 
-    resepEmails.forEach((input) => {
-        formData.append('resep_email[]', input.value);
-    });
-    formData.append('document_name', documentName);
-    formData.append('chosen_file_image', chosenFileImage);
-    formData.append('message', message);
+                resepEmails.forEach((input) => {
+                    formData.append('resep_email[]', input.value);
+                });
+                formData.append('document_name', documentName);
+                formData.append('chosen_file_image', chosenFileImage);
+                formData.append('message', message);
 
-    const draggableInputs = document.querySelectorAll(
-        '#dragged-elements-container .field-value');
-    draggableInputs.forEach(input => {
-        formData.append('draggable_inputs[]', JSON.stringify({
-            type: input.type,
-            placeholder: input.placeholder,
-            value: input.value,
-            top: input.parentNode.style.top,
-            left: input.parentNode.style.left
-        }));
-    });
+                const draggableInputs = document.querySelectorAll(
+                    '#dragged-elements-container .field-value');
+                draggableInputs.forEach(input => {
+                    formData.append('draggable_inputs[]', JSON.stringify({
+                        type: input.type,
+                        placeholder: input.placeholder,
+                        value: input.value,
+                        top: input.parentNode.style.top,
+                        left: input.parentNode.style.left
+                    }));
+                });
 
-    const signatureImages = document.querySelectorAll('#dragged-elements-container .imagesDrag');
-    const signatures = [];
-    signatureImages.forEach(image => {
-        const backgroundImageUrl = image.style.backgroundImage.replace(/url\("(.*)"\)/, '$1');
-        const top = image.style.top;
-        const left = image.style.left;
-        signatures.push({ url: backgroundImageUrl, top, left });
-    });
-    formData.append('signatures', JSON.stringify(signatures));
-    const loader = document.querySelector('.loader');
-    loader.style.display = 'block';
-    fetch('/testing', {
+                const signatureImages = document.querySelectorAll(
+                '#dragged-elements-container .imagesDrag');
+                const signatures = [];
+                signatureImages.forEach(image => {
+                    const backgroundImageUrl = image.style.backgroundImage.replace(/url\("(.*)"\)/,
+                        '$1');
+                    const top = image.style.top;
+                    const left = image.style.left;
+                    signatures.push({
+                        url: backgroundImageUrl,
+                        top,
+                        left
+                    });
+                });
+                formData.append('signatures', JSON.stringify(signatures));
+                const loader = document.querySelector('.loader');
+                loader.style.display = 'block';
+                fetch('/testing', {
                         method: 'POST',
                         body: formData,
                         headers: {
@@ -854,10 +858,10 @@
                         loader.style.display = 'none';
                     })
                     .catch(error => {
-                        swal("Success","Your Document Has Been Signed!",'success' ,{
-                            button:true,
-                            button:"OK",
-                            timer:3000,
+                        swal("Success", "Your Document Has Been Signed!", 'success', {
+                            button: true,
+                            button: "OK",
+                            timer: 3000,
                         });
                         window.location.href = "/document"
                         // swal("Error","Something went wrong",'error' ,{
@@ -867,7 +871,7 @@
                         // });
                         loader.style.display = 'none';
                     });
-});
+            });
         });
 
 

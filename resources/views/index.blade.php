@@ -15,7 +15,7 @@
     </style>
 </head>
 
-<body>
+<body class="register-login">
 
     <div class="container" id="container">
         <div class="forms-container">

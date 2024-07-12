@@ -30,6 +30,9 @@ body {
     overflow: hidden;
     position: relative;
 }
+.self-sign .document-step-2{
+    max-width: 100%;
+}
 .document-step-1 #document-form-step-1 , .document-step-2 #document-form-step-2{
     background: rgb(255, 255, 255);
     box-shadow: rgba(9, 72, 117, 0.1) 0px 24px 42px;
@@ -202,12 +205,15 @@ body {
 }
 
 .document-section-4 {
-    padding: 20px;
-    background-color: #fff;
-    border-radius: 5px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+   
+    background: rgb(255, 255, 255);
+    box-shadow: rgba(9, 72, 117, 0.1) 0px 24px 42px;
+    border-radius: 12px;
 }
-
+.document-step-4 {
+    margin: 0px auto;
+    max-width: 640px;
+}
 .document-step-title {
     font-size: 24px;
     margin-bottom: 20px;
@@ -224,8 +230,23 @@ body {
     font-size: 16px;
     margin-bottom: 5px;
     color: #666;
+    display: block;
 }
-
+.step4-head{
+    display: flex;
+    justify-content: space-between;
+    padding: 20px;
+    border-bottom: 1px solid rgb(232, 234, 242);
+}
+.step4-head p{
+    margin: 0;
+}
+#document-form-step-4{
+    padding: 20px;
+}
+#document-form-step-4 .document-input,#document-form-step-4 .document-textarea{
+    width: 96%;
+}
 .document-input, .document-textarea {
     width: 100%;
     padding: 10px;
@@ -725,8 +746,10 @@ body {
     margin-top: 5px;
 }
 
-.signature-page .field-value {
-    border: none;
-    border-bottom: 1px solid #000;
-    /* Add desired color for the border */
-}
+.signature-page .field-value{
+    width: 100px;
+    height: 21px;
+    cursor: auto;
+    border: 2px solid rgb(35, 97, 249);
+    background-color: rgb(233, 239, 254);
+}    

@@ -134,7 +134,7 @@
     </div>
     <div class="document-container">
         <!-- Step 1: Add Documents -->
-        <div class="document-step document-step-1 active">
+        <div class="document-step document-step-1">
             <div class="document-section document-section-1">
                 <h2>Add Documents</h2>
                 <form id="document-form-step-1" class="document-form-step-1">
@@ -212,10 +212,13 @@
         </div>
         <form id="document-form-step-3" class="document-form-step-3">
             <div class="document-fields-box step3-fields-box">
-                <div class="step3-file-preview" id="dragged-elements-container">
-                    <img id="chosen-file-image" src="#" alt="Selected File Preview" ondrop="drop(event)"
-                        ondragover="allowDrop(event)">
+                <div class="step3-image-prview">
+                    <div class="step3-file-preview" id="dragged-elements-container">
+                        <img id="chosen-file-image" src="#" alt="Selected File Preview" ondrop="drop(event)"
+                            ondragover="allowDrop(event)">
+                    </div>
                 </div>
+                
                 <div class="drag-fields-section">
                     <div class="step3-fields-header">
                         <h3 class="step3-recipients-title">Recipients</h3>
@@ -231,36 +234,36 @@
                             <div class="step3-fields-list">
                                 <div class="draggable-input" draggable="true" ondragstart="drag(event)"
                                     data-inputname="Name" data-inputtype="text">
-                                    <input type="text" class="field-value" placeholder="Name">
+                                    <input type="text" class="field-value" placeholder="Name" readonly>
                                 </div>
                                 <div class="draggable-input" draggable="true" ondragstart="drag(event)"
                                     data-inputname="Signature" data-inputtype="text">
                                     <input type="text" class="field-value" placeholder="Signature"
-                                        id="">
+                                        id="" readonly>
                                 </div>
                                 <div class="draggable-input" draggable="true" ondragstart="drag(event)"
                                     data-inputname="Email" data-inputtype="email">
-                                    <input type="email" class="field-value" placeholder="Email">
+                                    <input type="email" class="field-value" placeholder="Email" readonly>
                                 </div>
                                 <div class="draggable-input" draggable="true" ondragstart="drag(event)"
                                     data-inputname="Company" data-inputtype="text">
-                                    <input type="text" class="field-value" placeholder="Company">
+                                    <input type="text" class="field-value" placeholder="Company" readonly>
                                 </div>
                                 <div class="draggable-input" draggable="true" ondragstart="drag(event)"
                                     data-inputname="Title" data-inputtype="text">
-                                    <input type="text" class="field-value" placeholder="Title">
+                                    <input type="text" class="field-value" placeholder="Title" readonly>
                                 </div>
                                 <div class="draggable-input" draggable="true" ondragstart="drag(event)"
                                     data-inputname="Address" data-inputtype="text">
-                                    <input type="text" class="field-value" placeholder="Address">
+                                    <input type="text" class="field-value" placeholder="Address" readonly>
                                 </div>
                                 <div class="draggable-input" draggable="true" ondragstart="drag(event)"
                                     data-inputname="Date" data-inputtype="date">
-                                    <input type="date" class="field-value" placeholder="Date">
+                                    <input type="date" class="field-value" placeholder="Date" readonly>
                                 </div>
                                 <div class="draggable-input" draggable="true" ondragstart="drag(event)"
                                     data-inputname="Text" data-inputtype="text">
-                                    <input type="text" class="field-value" placeholder="Text">
+                                    <input type="text" class="field-value" placeholder="Text" readonly>
                                 </div>
 
                             </div>
@@ -277,9 +280,13 @@
     </div>
 
     <div class="document-container">
-        <div class="document-step document-step-4">
+        <div class="document-step document-step-4 active">
+            <h2 class="document-step-title">Review and Send</h2>
             <div class="document-section document-section-4">
-                <h2 class="document-step-title">Review and Send</h2>
+                <div class="step4-head">
+                   <p>Message to Recipients</p>
+                   <button>Preview</button>
+                </div>
                 <form id="document-form-step-4" class="document-form-step-4">
                     <div class="document-review-container">
                         <div class="document-message">
@@ -292,9 +299,6 @@
                             <label for="email-message" class="document-label"> Message (Optional)</label>
                             <textarea id="email-message" class="document-textarea" name="message"></textarea>
                             <span class="characters-remaining">Characters remaining: 512</span>
-                        </div>
-                        <div class="document-more-settings">
-                            <a href="#" class="more-settings-link">More Setting ></a>
                         </div>
                         <div class="document-controls">
                             <button type="button" class="document-prev-btn">Previous step</button>
