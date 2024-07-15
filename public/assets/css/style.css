@@ -192,7 +192,7 @@ form.sign-in-form {
   grid-template-columns: repeat(2, 1fr);
 }
 
-.container:before {
+.register-login .container:before {
   content: "";
   position: absolute;
   height: 2000px;
@@ -410,7 +410,7 @@ form.sign-in-form {
   font-family: Arial, sans-serif;
   margin: 0;
   padding: 0;
-  background-color: #f5f5f5;
+  /* background-color: #f5f5f5; */
   display: flex;
 }
 
@@ -420,10 +420,10 @@ form.sign-in-form {
 
 .sidebar {
   width: 300px;
-  background-color: #ffffff;
-  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
-  padding: 20px;
   box-sizing: border-box;
+  min-height: 100vh;
+  border-right: 2px solid #dbe0e5;
+  padding-top: 30px;
 }
 
 .sidebar h2 {
@@ -438,8 +438,8 @@ form.sign-in-form {
   padding: 10px 0;
   margin: 10px 0;
   font-size: 16px;
+  padding: 10px 20px;
 }
-
 .sidebar a:hover {
   background-color: #f0f0f0;
 }
@@ -456,7 +456,6 @@ form.sign-in-form {
   border: none;
   border-radius: 5px;
   text-align: center;
-  margin: 20px 0;
   width: 100%;
   cursor: pointer;
   font-size: 16px;
@@ -473,8 +472,14 @@ form.sign-in-form {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 20px;
+  border-bottom: 2px solid #dbe0e5;
 }
-
+.strt-btn{
+  border-top: 2px solid #dbe0e5;
+  border-top: 2px solid #dbe0e5;
+  position: relative;
+}
 .dashboard-header h1 {
   margin: 0;
   font-size: 24px;
@@ -507,8 +512,12 @@ form.sign-in-form {
   margin-bottom: 30px;
   border-bottom: 1px solid #dbe0e5;
   padding-bottom: 30px;
+  padding-top: 30px;
 }
-
+.signature-section a{
+  flex: auto;
+  text-decoration: none;
+}
 .sign-box {
   background: #fff;
   border-radius: 32px;
@@ -589,7 +598,7 @@ form.sign-in-form {
 /* document page */
 body {
   font-family: Arial, sans-serif;
-  background-color: #f5f8ff;
+  background-color: #f0f2f5;
   margin: 0;
   padding: 0;
 }

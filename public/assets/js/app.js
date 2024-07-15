@@ -1,6 +1,8 @@
 $(document).ready(function() {
+    var currentStep = 1; // Initialize current step to 1
+
     // Function to show the correct step
-    function showStep(step) {
+    function showStep(step) {1
         $('.document-step').removeClass('active');
         $('.document-step-' + step).addClass('active');
         $('.document-step-indicator').removeClass('completed');
@@ -28,16 +30,18 @@ $(document).ready(function() {
 
     // Next button click
     $('.document-next-btn').on('click', function() {
-        var currentStep = $('.document-step.active').index() + 1;
         if (validateStep(currentStep)) {
-            showStep(currentStep + 1);
+            currentStep++;
+            showStep(currentStep);
         }
     });
 
     // Previous button click
     $('.document-prev-btn').on('click', function() {
-        var currentStep = $('.document-step.active').index() + 1;
-        showStep(currentStep - 1);
+        if (currentStep > 1) {
+            currentStep--;
+            showStep(currentStep);
+        }
     });
 
     // File input change
@@ -51,6 +55,9 @@ $(document).ready(function() {
         $(this).removeClass('error');
         $(this).next('.error-message').remove();
     });
+
+    // Initialize the first step
+    showStep(currentStep);
 });
 
 

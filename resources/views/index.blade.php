@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="https://kit.fontawesome.com/64d58efce2.js" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
 
     <title>Sign in & Sign up Form</title>
     <style>
@@ -16,17 +15,7 @@
     </style>
 </head>
 
-<body>
-    @if (session('success'))
-        <script>
-            Swal.fire({
-                icon: 'success',
-                title: 'Success!',
-                text: '{{ session('success') }}',
-            });
-        </script>
-    @endif
-
+<body class="register-login">
 
     <div class="container" id="container">
         <div class="forms-container">
@@ -36,30 +25,21 @@
                     <h2 class="title">Sign in</h2>
                     <div class="input-field">
                         <i class="fas fa-user"></i>
-                        <input type="text" placeholder="Username" name="username"  />
+                        <input type="text" placeholder="Username or Email" name="login" />
                         
                         </div>
-                    @error('username') <small class="text-danger">{{ $message }}</small> @enderror
+                    @error('login') <small class="text-danger">{{ $message }}</small> @enderror
                     
                     <div class="input-field">
                         <i class="fas fa-lock"></i>
-                        <input type="password" placeholder="Password" name="password"  />
+                        <input type="password" placeholder="Password" name="password" />
                         </div>
                     @error('password') <small class="text-danger">{{ $message }}</small> @enderror
                     <input type="submit" value="Login" class="btn solid" />
                     <p class="social-text">Or Sign in with social platforms</p>
                     <div class="social-media">
-                        <a href="#" class="social-icon">
-                            <i class="fab fa-facebook-f"></i>
-                        </a>
-                        <a href="#" class="social-icon">
-                            <i class="fab fa-twitter"></i>
-                        </a>
-                        <a href="#" class="social-icon">
+                        <a href="/auth/google/redirect" class="social-icon">
                             <i class="fab fa-google"></i>
-                        </a>
-                        <a href="#" class="social-icon">
-                            <i class="fab fa-linkedin-in"></i>
                         </a>
                     </div>
                 </form>
@@ -90,17 +70,8 @@
                     <input type="submit" class="btn" value="Sign up" />
                     <p class="social-text">Or Sign up with social platforms</p>
                     <div class="social-media">
-                        <a href="#" class="social-icon">
-                            <i class="fab fa-facebook-f"></i>
-                        </a>
-                        <a href="#" class="social-icon">
-                            <i class="fab fa-twitter"></i>
-                        </a>
-                        <a href="#" class="social-icon">
+                        <a href="/auth/google/redirect" class="social-icon">
                             <i class="fab fa-google"></i>
-                        </a>
-                        <a href="#" class="social-icon">
-                            <i class="fab fa-linkedin-in"></i>
                         </a>
                     </div>
                 </form>
@@ -137,27 +108,26 @@
         </div>
     </div>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
     <script src="{{ asset('assets/js/app.js') }}"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    @if (Session::has('success'))
     <script>
-            toastr.options = {
-            "progressBar" : true,
-            "closeButton" : true,
-    }
-    @if(Session::has('error'))
-        toastr.error("{{ session('error') }}")
-    @endif
+        swal("Success","{{ Session::get('success') }}",'success' ,{
+         button:true,
+         button:"OK",
+         timer:3000,
+        });
     </script>
-        <script>
-            toastr.options = {
-            "progressBar" : true,
-            "closeButton" : true,
-    }
-    @if(Session::has('success'))
-        toastr.success("{{ session('success') }}")
     @endif
+    @if (Session::has('error'))
+    <script>
+        swal("Error","{{ Session::get('error') }}",'error' ,{
+         button:true,
+         button:"OK",
+         timer:3000,
+        });
     </script>
+    @endif
 </body>
 
 </html>
