@@ -30,9 +30,6 @@ body {
     overflow: hidden;
     position: relative;
 }
-.self-sign .document-step-2{
-    max-width: 100%;
-}
 .document-step-1 #document-form-step-1 , .document-step-2 #document-form-step-2{
     background: rgb(255, 255, 255);
     box-shadow: rgba(9, 72, 117, 0.1) 0px 24px 42px;
@@ -48,24 +45,9 @@ body {
 }
 .recpients-fields{
     display: flex;
-    gap: 20px;
-    align-items: center;
-    position: relative;
 }
 .recpients-fields .recp-field{
-    width: 220px;
-}
-.recpients-fields .remove-recp{
-    position: absolute;
-    right: -8px;
-    width: 20px;
-    top: 6px;
-}
-.recpients-fields .remove-recp button{
-    color: red;
-    background: transparent;
-    border: none;
-    font-size: 20px;
+    width: auto;
 }
 .step3-title {
     font-size: 24px;
@@ -76,38 +58,14 @@ body {
 .step3-fields-box {
     border: 1px solid #e0e0e0;
     padding: 20px;
-    overflow: hidden;
-    display: flex;
+    border-radius: 10px;
+    background-color: #fff;
 }
-.document-sidebar{
-    width: 15%;
-    background: #fff;
-    padding: 10px;
-}
+
 .step3-fields-header {
     margin-bottom: 20px;
 }
-.step3-file-preview{
-    float: left;
-    margin: 0 20px;
-    background: #fff;
-    padding: 10px;
-    display: block;
-    user-select: none;
-    width: 1000px;
-    height: 1294px;
-    flex: 1 1 0%;
-}
-.drag-fields-section{
-    width: 20%;
-    float: right;
-    border-left: 1px solid #ddd;
-    padding-left: 20px;
-}
-.step3-file-preview img{
-    width: 100%;
-    height: 100%;
-}
+
 .step3-recipients-title {
     font-size: 18px;
     font-weight: bold;
@@ -132,18 +90,7 @@ body {
 .step3-fields-controls {
     margin-top: 20px;
 }
-.step3-fields-controls .step3-fields-list input{
-    width: 112px;
-    height: 24px;
-    background: rgb(255, 255, 255);
-    border: 1px solid rgb(0, 194, 167);
-    box-sizing: border-box;
-    margin-bottom: 8px;
-    display: flex;
-    -webkit-box-align: center;
-    align-items: center;
-    user-select: none;
-}
+
 .step3-fields-title {
     font-size: 18px;
     font-weight: bold;
@@ -205,15 +152,12 @@ body {
 }
 
 .document-section-4 {
-   
-    background: rgb(255, 255, 255);
-    box-shadow: rgba(9, 72, 117, 0.1) 0px 24px 42px;
-    border-radius: 12px;
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 5px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
-.document-step-4 {
-    margin: 0px auto;
-    max-width: 640px;
-}
+
 .document-step-title {
     font-size: 24px;
     margin-bottom: 20px;
@@ -230,23 +174,8 @@ body {
     font-size: 16px;
     margin-bottom: 5px;
     color: #666;
-    display: block;
 }
-.step4-head{
-    display: flex;
-    justify-content: space-between;
-    padding: 20px;
-    border-bottom: 1px solid rgb(232, 234, 242);
-}
-.step4-head p{
-    margin: 0;
-}
-#document-form-step-4{
-    padding: 20px;
-}
-#document-form-step-4 .document-input,#document-form-step-4 .document-textarea{
-    width: 96%;
-}
+
 .document-input, .document-textarea {
     width: 100%;
     padding: 10px;
@@ -430,6 +359,16 @@ body {
     cursor: pointer;
     margin: 5px;
 }
+
+
+
+
+.document-controls {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+}
+
 .document-step {
     display: none;
 }
@@ -509,247 +448,3 @@ body {
     border: 1px solid #ccc;
     border-top: none;
 }
-
-.signature-page .loader {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 9999;
-    background: url('/assets/img/spinner2.gif') 50% 50% no-repeat rgb(63 62 51 / 27%);
-    background-size: 120px;
-}
-
-.signature-page .close-button {
-    display: none;
-    font-size: 18px;
-    font-weight: bold;
-    color: black;
-    padding: 2px 5px;
-    border-radius: 50%;
-    cursor: pointer;
-}
-
-.signature-page .close-button:hover {
-    color: red;
-}
-
-.signature-page .imagesDrag {
-    cursor: all-scroll;
-}
-
-.signature-page #signature-pad {
-    display: none;
-}
-
-.signature-page #back-button {
-    display: none;
-}
-
-.signature-page .btn {
-    background-color: #04AA6D;
-    border: none;
-    color: white;
-    padding: 7px 10px;
-    border-radius: 3px;
-    text-align: center;
-    text-decoration: none;
-    display: inline-block;
-    font-size: 16px;
-    margin: 4px 2px;
-    cursor: pointer;
-}
-
-.signature-page .btn-primary {
-    background-color: #007BFF;
-}
-
-.signature-page #signature-popup {
-    overflow-y: auto;
-    max-height: auto;
-}
-
-.signature-page .dropdown-menu {
-    position: absolute;
-    top: 25px;
-    right: 0;
-    background-color: #f9f9f9;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    padding: 5px 0;
-    display: none;
-}
-
-.signature-page .dropdown-menu.show {
-    display: block;
-}
-
-.signature-page .dropdown-item {
-    padding: 10px 20px;
-    font-size: 14px;
-    color: #333;
-    text-decoration: none;
-    display: block;
-}
-
-.signature-page .dropdown-item:hover {
-    background-color: #f0f0f0;
-    color: #337ab7;
-}
-
-.signature-page .dropdown-item:active {
-    background-color: #337ab7;
-    color: #fff;
-}
-
-.signature-page .popup-content {
-    margin-top: 5%;
-    margin-left: 30%;
-}
-
-.signature-page .field-value {
-    cursor: all-scroll;
-}
-
-.signature-page .input-wrapper {
-    position: relative;
-    display: inline-block;
-}
-
-.signature-page .input-wrapper:hover .close-btn {
-    display: block;
-}
-
-.signature-page .close-btn {
-    position: absolute;
-    right: 0;
-    font-size: 10px;
-    margin-top: -30px;
-    cursor: pointer;
-    display: none;
-}
-
-.signature-page .close-btn::before {
-    content: "\2716";
-    color: black;
-}
-
-.signature-page .close-btn:hover::before {
-    color: red;
-}
-
-.signature-page #signature-pad {
-    border: 1px solid #ced4da;
-    border-radius: 4px;
-    height: 300px;
-    cursor: crosshair;
-}
-
-.signature-page .signature-container {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 20px;
-}
-
-.signature-page .left-section {
-    width: 45%;
-}
-
-.signature-page .right-section {
-    width: 45%;
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-    box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
-}
-
-.signature-page .right-section > div {
-    margin-bottom: 10px;
-}
-
-.signature-page .right-section label {
-    font-weight: bold;
-}
-
-.signature-page .signature-input {
-    width: 100%;
-    padding: 8px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    box-sizing: border-box;
-    font-size: 16px;
-    margin-top: 4px;
-}
-
-.signature-page #apply-design,
-.signature-page #clear-design {
-    display: block;
-    margin-top: 20px;
-    padding: 10px 20px;
-    background-color: #007bff;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.3s;
-}
-
-.signature-page #apply-design:hover,
-.signature-page #clear-design:hover {
-    background-color: #0056b3;
-}
-
-.signature-page .error {
-    border: 1px solid red;
-}
-
-.signature-page .error-message {
-    color: red;
-    font-size: 0.8em;
-}
-
-.signature-page .step3-fields-title {
-    margin-top: 0;
-}
-
-.signature-page .step3-fields-list {
-    list-style: none;
-    padding: 0;
-}
-
-.signature-page #signature-preview {
-    padding-top: 5px;
-    margin: 5px;
-}
-
-.signature-page .step3-field-btn {
-    display: block;
-    margin-bottom: 5px;
-    cursor: pointer;
-    background-color: #fff;
-    border: 1px solid #ccc;
-    padding: 5px 10px;
-    border-radius: 3px;
-}
-
-.signature-page .step3-field-btn.active {
-    background-color: #007bff;
-    color: #fff;
-}
-
-.signature-page .step3-field-input {
-    width: 100%;
-    padding: 5px;
-    box-sizing: border-box;
-    margin-top: 5px;
-}
-
-.signature-page .field-value{
-    width: 100px;
-    height: 21px;
-    cursor: auto;
-    border: 2px solid rgb(35, 97, 249);
-    background-color: rgb(233, 239, 254);
-}    

@@ -2,19 +2,14 @@
 @section('content')
     <div class="main-content">
         <div class="signature-section">
-            <a href="{{ route('add.signature') }}">
-                <div class="sign-box">
-                    <img src="{{ asset('assets/img/send-sign.png') }}" alt="">
-                    <h3>Send For Signature</h3>
-                </div>
-            </a>
-            <a href="{{ route('self.signature') }}">
-                <div class="sign-box">
-                    <img src="{{ asset('assets/img/self-sign.png') }}" alt="">
-                    <h3>Sign yourself</h3>
-                </div>
-
-            </a>
+            <div class="sign-box">
+                <img src="{{ asset('assets/img/send-sign.png') }}" alt="">
+                <h3>Send For Signature</h3>
+            </div>
+            <div class="sign-box">
+                <img src="{{ asset('assets/img/self-sign.png') }}" alt="">
+                <h3>Sign yourself</h3>
+            </div>
         </div>
         <h2>Documents</h2>
         <div class="documents-sections">
@@ -24,9 +19,9 @@
                 </div>
                 <div class="box-title">
                     <div class="number" style="color: red;">
-                        {{ $total }}
+                        0
                     </div>
-                    <p>Total</p>
+                    <p>Awaiting My signature</p>
                 </div>
             </div>
             <div class="waiting-other doc-box">
@@ -35,7 +30,7 @@
                 </div>
                 <div class="box-title">
                     <div class="number" style="color: rgb(255, 176, 99);">
-                        {{ $pending }}
+                        0
                     </div>
                     <p>Waiting For others</p>
                 </div>
@@ -46,7 +41,7 @@
                 </div>
                 <div class="box-title">
                     <div class="number" style="color: rgb(0, 194, 167);">
-                        {{ $completed }}
+                        0
                     </div>
                     <p>Completed</p>
                 </div>
