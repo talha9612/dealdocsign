@@ -31,6 +31,10 @@ Route::get('/', function () {
     return view('index');
 });
 
+Route::get('/test-pdf', function () {
+    $pdf = PDF::loadHTML('<h1>Test PDF</h1>');
+    return $pdf->download('test.pdf');
+});
 
 // Authenticataion Routes
 Route::post('/register', [RegisterController::class, 'register'])->name('user.register');

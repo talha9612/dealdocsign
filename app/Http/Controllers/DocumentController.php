@@ -6,7 +6,10 @@ use App\Models\Document;
 use App\Models\Folder;
 use App\Models\User;
 use Illuminate\Http\Request;
-use PDF;
+use Barryvdh\DomPDF\Facade as PDF;
+use Dompdf\Dompdf;
+use Dompdf\Options;
+use Illuminate\Support\Facades\Response;
 use TCPDF;
 
 class DocumentController extends Controller
@@ -22,14 +25,45 @@ class DocumentController extends Controller
         return view('document.view' ,$data);
     }
 
-    public function download($id)
+   
+
+  public function download($id)
     {
         $document = Document::find($id);
-        $pdf = PDF::loadView('pdf.document', compact('document'));
-        return $pdf->download('DealDocSign.pdf');
+        if (!$document) {
+            return response()->json(['error' => 'Document not found'], 404);
+        }
+
+        $filePath = storage_path('app/public/files/' . $document->chosen_file_image);
+
+        $options = new Options();
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('isPhpEnabled', true);
+        $dompdf = new Dompdf($options);
+        $dompdf->setPaper('A4', 'portrait');
+
+        $fileMimeType = mime_content_type($filePath);
+        \Log::info('File Path:', ['path' => $filePath]);
+        \Log::info('File MIME Type:', ['type' => $fileMimeType]);
+
+        if ($fileMimeType === 'application/pdf') {
+            $existingPdf = file_get_contents($filePath);
+            $base64Pdf = base64_encode($existingPdf);
+            $dompdf->loadHtml('<iframe src="data:application/pdf;base64,' . $base64Pdf . '" width="100%" height="100%" style="border:none;"></iframe>');
+        } else {
+            $base64Image = base64_encode(file_get_contents($filePath));
+            $imageType = pathinfo($filePath, PATHINFO_EXTENSION);
+            $dompdf->loadHtml('<img src="data:image/' . $imageType . ';base64,' . $base64Image . '" style="width:100%; height:auto;" />');
+        }
+
+        $dompdf->render();
+        $pdf = $dompdf->output();
+
+        return Response::make($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="DealDocSign.pdf"'
+        ]);
     }
-
-
     // public function download($id)
     // {
     //     $document = Document::find($id);
