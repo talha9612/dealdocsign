@@ -9,6 +9,16 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/document.css') }}">
     <style>
+        .loader{
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            background: url('{{ asset('assets/img/spinner2.gif') }}') 50% 50% no-repeat rgb(63 62 51 / 27%);
+            background-size: 120px
+        }
         .close-button {
             display: none;
             font-size: 18px;
@@ -251,6 +261,7 @@
 </head>
 
 <body>
+    <div class="loader" style="display: none;"></div>
     <div class="signature-header">
         <div class="logo">DealDocSign</div>
         <div class="document-steps">
@@ -279,38 +290,8 @@
             </div>
             <div id="tab-typed" class="tab-content" style="display: block;">
                 <p>Create Signature</p>
-                <div id="signature-listing" style="display: flex; flex-wrap: wrap;">
-                    @php($selectedImages = null)
-                    @php($counters = 0)
-                    @forelse ($createSignatures as $createSign)
-                        @if (!empty($createSign->create_sig))
-                            @if ($counters % 2 == 0 && $counters != 0)
-                </div>
-                <div style="display: flex;">
-                    @endif
-                    <div id="imagess">
-                        <div class="" id="signature-image-container"
-                            style="border: 1px solid #CED4DA; border-radius: 4px; padding: 10px; margin: 10px; margin-left: -5px; position: relative;">
-                            <img src="{{ asset('signatures/' . $createSign->create_sig) }}" alt="Signature Preview"
-                                class="img-fluid m-5">
-                            <input type="radio" name="selected_images" value="{{ $createSign->create_sig }}"
-                                @if ($counters == 0) checked @endif
-                                style="float: left; margin-top: 10px; margin-right: 10px;">
-                            <div style="position: absolute; top: 10px; right: 10px; cursor: pointer;">
-                                <i class="fas fa-ellipsis-v" data-toggle="dropdown"></i>
-                                <div class="dropdown-menu">
-                                    <a class="dropdown-item" href="#">Edit</a>
-                                    <a class="dropdown-item delete-button" href="#"
-                                        data-image-id="{{ $createSign->create_sig }}">Delete</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    @php($counters++)
-                    @endif
-                @empty
-                    <p>No signatures found</p>
-                    @endforelse
+                <div class="helloWorld" id="signature-listing" style="display: flex; flex-wrap: wrap;">
+                    @include('ajax.singature-input')
                 </div>
                 <button id="create-new-signature-btn">Create new Signature</button>
                 <button id="back-btn" style="display: none;">Back</button>
@@ -372,37 +353,7 @@
                     @endif --}}
                     <div>
                         <div style="display: flex; flex-wrap: wrap;" id="signature-list">
-                            @php($selectedImage = null)
-                            @php($counter = 0)
-                            @forelse ($drawSignatures as $drawSign)
-                                @if (!empty($drawSign->drawn_sig))
-                                    @if ($counter % 2 == 0 && $counter != 0)
-                        </div>
-                        <div style="display: flex;">
-                            @endif
-                            <div
-                                style="border: 1px solid #CED4DA; border-radius: 4px; padding: 10px; margin: 10px; margin-left: -5px; position: relative;">
-                                <input type="radio" name="selected_image" value="{{ $drawSign->drawn_sig }}"
-                                    @if ($counter == 0) checked @endif
-                                    style="margin-top: 10px; margin-right: 10px;">
-                                <img height="100px" src="{{ asset('signatures/' . $drawSign->drawn_sig) }}"
-                                    alt="" class="img-fluid mt-5 pt-5">
-                                <div style="position: absolute; top: 10px; right: 10px; cursor: pointer;">
-                                    <i class="fas fa-ellipsis-v" data-toggle="dropdown"></i>
-                                    <div class="dropdown-menu">
-                                        <a class="dropdown-item" href="#">Edit</a>
-                                        <a class="dropdown-item delete-btn" href="#"
-                                            data-image="{{ $drawSign->drawn_sig }}">Delete</a>
-                                    </div>
-                                </div>
-                            </div>
-                            @php($counter++)
-                            @endif
-                        @empty
-                            <div style="padding: 10px;">
-                                <small>No signature found</small>
-                            </div>
-                            @endforelse
+                            @include('ajax.create-signature')
                         </div>
 
                         <button id="create-new-signature-button">Create New Signature</button>
@@ -470,22 +421,23 @@
                 <h2>Add Recipients</h2>
                 <form id="document-form-step-2" class="document-form-step-2">
                     <div class="document-recipients-box">
-                        <a id="sign-add-btn" class="add-sign-btn text-info mb-5">I'm only the signer</a>
+
                         <br>
                         <div class="recpients-fields">
                             <div class="recp-field">
                                 <input type="text" class="document-recipients-input" placeholder="Recipient Name"
-                                    list="document-recipients-suggestions" name="resep_name">
+                                    list="document-recipients-suggestions" name="resep_name[]">
                             </div>
                             <div class="recp-field">
                                 <input type="email" class="document-recipients-email" placeholder="Recipient Email"
-                                    required name="resep_email">
+                                    required name="resep_email[]">
                             </div>
                             <div class="recp-field">
                                 <select class="document-recipients-action">
                                     <option value="needs-to-sign">Needs to Sign</option>
                                 </select>
                             </div>
+
                         </div>
 
                         <div class="document-recipients-add-box">
@@ -502,6 +454,8 @@
                 </form>
             </div>
         </div>
+
+
 
         <!-- Step 3: Add Fields -->
         <div class="document-step document-step-3">
@@ -559,10 +513,6 @@
                                     data-inputname="Checkbox" data-inputtype="checkbox">
                                     <input type="checkbox" class="field-value">
                                 </div>
-                                <div class="draggable-input" draggable="true" ondragstart="drag(event)"
-                                    data-inputname="Attachment" data-inputtype="url">
-                                    <input type="url" class="field-value" placeholder="Attachment">
-                                </div>
 
 
                             </div>
@@ -618,7 +568,25 @@
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.0.0/dist/html2canvas.min.js"></script>
 
     <script src="{{ asset('assets/js/app.js') }}"></script>
-
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    @if (Session::has('success'))
+    <script>
+        swal("Success","{{ Session::get('success') }}",'success' ,{
+         button:true,
+         button:"OK",
+         timer:3000,
+        });
+    </script>
+    @endif
+    @if (Session::has('error'))
+    <script>
+        swal("Error","{{ Session::get('error') }}",'error' ,{
+         button:true,
+         button:"OK",
+         timer:3000,
+        });
+    </script>
+    @endif
     <script>
         document.getElementById('document-choose-file').addEventListener('change', function(event) {
             console.log('File selected');
@@ -691,58 +659,36 @@
         }
 
         function drop(event) {
-            event.preventDefault();
-            var inputName = event.dataTransfer.getData("inputName");
-            var inputType = event.dataTransfer.getData("inputType");
+    event.preventDefault();
+    var inputName = event.dataTransfer.getData("inputName");
+    var inputType = event.dataTransfer.getData("inputType");
 
-            if (inputName === 'Signature') {
-                var x = event.clientX;
-                var y = event.clientY;
 
-                var signatureDiv = document.createElement('div');
-                signatureDiv.style.position = 'absolute';
-                signatureDiv.style.left = x + 'px';
-                signatureDiv.style.top = y + 'px';
-                signatureDiv.style.backgroundImage = 'url("/signatures/' + selectedImage + '")';
-                signatureDiv.style.backgroundSize = 'contain';
-                signatureDiv.style.backgroundRepeat = 'no-repeat';
-                signatureDiv.style.width = '100px';
-                signatureDiv.style.height = '50px';
+        var newInput = document.createElement('INPUT');
+        newInput.type = inputType;
+        newInput.className = 'field-value';
+        newInput.placeholder = inputName;
+        newInput.readOnly = true;
 
-                makeDraggable(signatureDiv);
+        var inputWrapper = document.createElement('DIV');
+        inputWrapper.className = 'input-wrapper';
+        inputWrapper.appendChild(newInput);
 
-                var draggedElementsContainer = document.getElementById('dragged-elements-container');
-                draggedElementsContainer.appendChild(signatureDiv);
+        var closeBtn = document.createElement('SPAN');
+        closeBtn.className = 'close-btn';
+        closeBtn.onclick = function() {
+            inputWrapper.parentNode.removeChild(inputWrapper);
+        };
+        inputWrapper.appendChild(closeBtn);
 
-                var signatureInput = document.querySelector('input[name="selected_images"]:checked');
-                signatureInput.parentNode.removeChild(signatureInput);
-            } else {
-                var newInput = document.createElement('INPUT');
-                newInput.type = inputType;
-                newInput.className = 'field-value';
-                newInput.placeholder = inputName;
+        inputWrapper.style.position = 'absolute';
+        inputWrapper.style.left = event.clientX + 'px';
+        inputWrapper.style.top = event.clientY + 'px';
+        makeDraggable(inputWrapper);
 
-                var inputWrapper = document.createElement('DIV');
-                inputWrapper.className = 'input-wrapper';
-                inputWrapper.appendChild(newInput);
-
-                var closeBtn = document.createElement('SPAN');
-                closeBtn.className = 'close-btn';
-                closeBtn.onclick = function() {
-                    inputWrapper.parentNode.removeChild(inputWrapper);
-                };
-                inputWrapper.appendChild(closeBtn);
-
-                inputWrapper.style.position = 'absolute';
-                inputWrapper.style.left = event.clientX + 'px';
-                inputWrapper.style.top = event.clientY + 'px';
-
-                makeDraggable(inputWrapper);
-
-                var draggedElementsContainer = document.getElementById('dragged-elements-container');
-                draggedElementsContainer.appendChild(inputWrapper);
-            }
-        }
+        var draggedElementsContainer = document.getElementById('dragged-elements-container');
+        draggedElementsContainer.appendChild(inputWrapper);
+}
 
         document.getElementById('save-signature-btns').addEventListener('click', function(event) {
             var selectedImage = document.querySelector('input[name="selected_images"]:checked').value;
@@ -884,6 +830,10 @@
             }
         }
 
+
+
+
+
         document.addEventListener('DOMContentLoaded', function() {
             var inputWrappers = document.querySelectorAll('.input-wrapper');
             inputWrappers.forEach(makeDraggable);
@@ -892,30 +842,47 @@
                 event.preventDefault();
 
                 const formData = new FormData();
-                const resepName = document.querySelector('input[name="resep_name"]').value;
-                const resepEmail = document.querySelector('input[name="resep_email"]').value;
-                const documentName = document.querySelector('input[name="document-name"]').value;
-                const chosenFileImage = document.getElementById('chosen-file-image').src;
-                const message = document.getElementById('email-message').value;
+const resepNames = document.querySelectorAll('input[name="resep_name[]"]');
+const resepEmails = document.querySelectorAll('input[name="resep_email[]"]');
+const documentName = document.querySelector('input[name="document-name"]').value;
+const chosenFileImage = document.getElementById('chosen-file-image').src;
+const message = document.getElementById('email-message').value;
 
-                formData.append('resep_name', resepName);
-                formData.append('resep_email', resepEmail);
-                formData.append('document_name', documentName);
-                formData.append('chosen_file_image', chosenFileImage);
-                formData.append('message', message);
+resepNames.forEach((input) => {
+    formData.append('resep_name[]', input.value);
+});
 
-                const draggableInputs = document.querySelectorAll(
-                    '#dragged-elements-container .field-value');
-                draggableInputs.forEach(input => {
-                    formData.append('draggable_inputs[]', JSON.stringify({
-                        type: input.type,
-                        placeholder: input.placeholder,
-                        value: input.value,
-                        top: input.parentNode.style.top,
-                        left: input.parentNode.style.left
-                    }));
-                });
+resepEmails.forEach((input) => {
+    formData.append('resep_email[]', input.value);
+});
+formData.append('document_name', documentName);
+formData.append('chosen_file_image', chosenFileImage);
+formData.append('message', message);
 
+const draggableInputs = document.querySelectorAll(
+    '#dragged-elements-container .field-value');
+draggableInputs.forEach(input => {
+    if (input.placeholder === 'Signature') {
+        formData.append('signature', JSON.stringify({
+            type: input.type,
+            placeholder: input.placeholder,
+            value: input.value,
+            top: input.parentNode.style.top,
+            left: input.parentNode.style.left
+        }));
+    } else {
+        formData.append('draggable_inputs[]', JSON.stringify({
+            type: input.type,
+            placeholder: input.placeholder,
+            value: input.value,
+            top: input.parentNode.style.top,
+            left: input.parentNode.style.left
+        }));
+    }
+});
+
+const loader = document.querySelector('.loader');
+                loader.style.display = 'block';
                 fetch('/testing', {
                         method: 'POST',
                         body: formData,
@@ -926,10 +893,21 @@
                     })
                     .then(response => response.json())
                     .then(data => {
-                        console.log(data);
+                        loader.style.display = 'none';
                     })
                     .catch(error => {
-                        console.error('Error:', error);
+                        swal("Success","Your document has been sent.",'success' ,{
+                            button:true,
+                            button:"OK",
+                            timer:3000,
+                        });
+                        window.location.href = "/document"
+                        // swal("Error","Something went wrong",'error' ,{
+                        //     button:true,
+                        //     button:"OK",
+                        //     timer:3000,
+                        // });
+                        loader.style.display = 'none';
                     });
             });
         });
@@ -1068,21 +1046,21 @@
         });
     </script>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        // document.addEventListener('DOMContentLoaded', function() {
             // Function to show the signature popup
-            function showSignaturePopup() {
-                document.getElementById('signature-popup').style.display = 'block';
-            }
+            // function showSignaturePopup() {
+            //     document.getElementById('signature-popup').style.display = 'block';
+            // }
 
             // Add dragstart event listener to the draggable signature input
-            document.querySelectorAll('.draggable-input').forEach(function(element) {
-                element.addEventListener('dragend', function(event) {
-                    if (element.getAttribute('data-inputname') === 'Signature') {
-                        showSignaturePopup();
-                    }
-                });
-            });
-        });
+        //     document.querySelectorAll('.draggable-input').forEach(function(element) {
+        //         element.addEventListener('dragend', function(event) {
+        //             if (element.getAttribute('data-inputname') === 'Signature') {
+        //                 showSignaturePopup();
+        //             }
+        //         });
+        //     });
+        // });
     </script>
 
 
@@ -1125,7 +1103,16 @@
                             '_token': '{{ csrf_token() }}',
                             'image': image
                         },
+                        beforeSend: function(response){
+                            $('.loader').show();
+                        },
                         success: function(data) {
+                            $('.loader').hide();
+                            swal("Success","Signature Deleted Successfully!",'success' ,{
+                                button:true,
+                                button:"OK",
+                                timer:3000,
+                            });
                             if (data.success) {
                                 $(`img[src*="${image}"]`).parent().remove();
                                 alert('Image deleted successfully!');
@@ -1185,7 +1172,16 @@
                             '_token': '{{ csrf_token() }}',
                             'image_id': imageId
                         },
+                        beforeSend: function(response){
+                            $('.loader').show();
+                        },
                         success: function(data) {
+                            $('.loader').hide();
+                            swal("Success","Signature Deleted Successfully!",'success' ,{
+                                button:true,
+                                button:"OK",
+                                timer:3000,
+                            });
                             if (data.success) {
                                 $('#imagess').remove();
                                 alert('Image deleted successfully!');
@@ -1221,6 +1217,42 @@
             signatureImageContainer.style.display = 'block';
             createNewSignatureBtn.style.display = 'block';
             signNowBtn.style.display = 'block';
+        });
+    </script>
+    <script>
+        const addBtn = document.querySelector('.document-add-btn');
+        const recipientsBox = document.querySelector('.document-recipients-box');
+        const addBtnContainer = document.querySelector('.document-recipients-add-box');
+
+        addBtn.addEventListener('click', () => {
+            const newFields = `
+                        <div class="recpients-fields">
+                            <div class="recp-field">
+                                <input type="text" class="document-recipients-input" placeholder="Recipient Name"
+                                    list="document-recipients-suggestions" name="resep_name[]">
+                            </div>
+                            <div class="recp-field">
+                                <input type="email" class="document-recipients-email" placeholder="Recipient Email"
+                                    required name="resep_email[]">
+                            </div>
+                            <div class="recp-field">
+                                <select class="document-recipients-action">
+                                    <option value="needs-to-sign">Needs to Sign</option>
+                                </select>
+                            </div>
+                            <div class="recp-field">
+                                <button type="button" class="remove-btn">x</button>
+                            </div>
+                        </div>
+                    `;
+            addBtnContainer.insertAdjacentHTML('beforebegin', newFields);
+
+            const removeBtns = document.querySelectorAll('.remove-btn');
+            removeBtns.forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                    e.target.parentNode.parentNode.remove();
+                });
+            });
         });
     </script>
 </body>
