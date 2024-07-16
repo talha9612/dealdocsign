@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DealDocSign Documents</title>
+    <title>CocoSign Documents</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/document.css') }}">
     <style>
@@ -17,7 +17,8 @@
             border: 1px solid #ddd;
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
         }
-                .close-button {
+
+        .close-button {
             display: none;
             font-size: 18px;
             font-weight: bold;
@@ -206,6 +207,13 @@
             font-size: 0.8em;
         }
 
+        .step3-fields-controls {
+            width: 250px;
+            float: right;
+            background-color: #f0f0f0;
+            padding: 10px;
+            border-left: 1px solid #ddd;
+        }
 
         .step3-fields-title {
             margin-top: 0;
@@ -787,7 +795,7 @@
                 });
 
                 const signatureImages = document.querySelectorAll(
-                '#dragged-elements-container .imagesDrag');
+                    '#dragged-elements-container .imagesDrag');
                 const signatures = [];
                 signatureImages.forEach(image => {
                     const backgroundImageUrl = image.style.backgroundImage.replace(/url\("(.*)"\)/,
@@ -847,7 +855,7 @@
             var signatureDataUrl;
 
             function getMousePos(canvas, event) {
-                var rect = canvas.getBoundingClientRect(); 
+                var rect = canvas.getBoundingClientRect();
                 return {
                     x: event.clientX - rect.left,
                     y: event.clientY - rect.top
@@ -1145,25 +1153,26 @@
             });
         });
     </script>
-<script>
-    $(document).ready(function() {
-        $('#save-signature-btns').on('click', function() {
-            // Find the selected signature image
-            var selectedImage = $('input[name="selected_images"]:checked').val();
+    <script>
+        $(document).ready(function() {
+            $('#save-signature-btns').on('click', function() {
+                // Find the selected signature image
+                var selectedImage = $('input[name="selected_images"]:checked').val();
 
-            if (selectedImage) {
-                // Hide the signature form and show the selected image
-                $('#signature-form').hide();
-                $('#signature-preview').html('<img src="' + selectedImage + '" alt="Selected Signature" class="img-fluid">');
+                if (selectedImage) {
+                    // Hide the signature form and show the selected image
+                    $('#signature-form').hide();
+                    $('#signature-preview').html('<img src="' + selectedImage +
+                        '" alt="Selected Signature" class="img-fluid">');
 
-                // Close the popup
-                closePopup();
-            } else {
-                alert('Please select a signature image.');
-            }
+                    // Close the popup
+                    closePopup();
+                } else {
+                    alert('Please select a signature image.');
+                }
+            });
         });
-    });
-</script>
+    </script>
 </body>
 
 </html>
