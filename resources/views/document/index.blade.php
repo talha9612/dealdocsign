@@ -50,7 +50,7 @@
                                     }
                                 @endphp
 
-                                <td><span class="signer-name">{{ $initialsString }}</span></td>
+                                <td><span class="">{{ $initialsString }}</span></td>
                                 <td>
                                     @if ($document->status == 'completed')
                                         <span class="badge badge-success">{{ $document->status }}</span>

@@ -28,8 +28,11 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
+    if (Auth::check()) {
+        return redirect()->route('user.dashboard');
+    }
     return view('index');
-});
+})->name('index');
 
 Route::get('/test-pdf', function () {
     $pdf = PDF::loadHTML('<h1>Test PDF</h1>');
@@ -39,7 +42,10 @@ Route::get('/test-pdf', function () {
 // Authenticataion Routes
 Route::post('/register', [RegisterController::class, 'register'])->name('user.register');
 Route::post('/login', [LoginController::class, 'login'])->name('user.login');
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
+
+Route::middleware(['auth'])->group(function () {
 // Auth::routes();
 Route::prefix('user')->group(function () {
     Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('user.dashboard');
@@ -76,6 +82,8 @@ Route::prefix('document')->group(function () {
 
     Route::get('document-update/{id}' , [RecipientsController::class , 'view'])->name('document.update');
     Route::post('/documents/{id}/update', [RecipientsController::class , 'update'])->name('update-document');
+});
+
 });
 
 

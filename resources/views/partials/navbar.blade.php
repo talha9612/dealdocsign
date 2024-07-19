@@ -5,7 +5,11 @@
         <div id="profile-dropdown" class="dropdown-content">
             <a href="#"><i class="fas fa-user-cog"></i> Profile Settings</a>
             <a href="#"><i class="fas fa-user-friends"></i> Refer a Friend</a>
-            <a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="javscript:;" onclick="event.preventDefault(); document.getElementById('logout-form').submit();"><i class="fas fa-sign-out-alt"></i> 
+                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+                    @csrf
+                </form>
+                Logout</a>
         </div>
     </div>
 </div>
