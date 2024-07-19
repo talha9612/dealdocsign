@@ -1,7 +1,27 @@
 <script src="{{ asset('assets/js/app.js') }}"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.min.js"></script>
-
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://kit.fontawesome.com/64d58efce2.js" crossorigin="anonymous"></script>
+@if (Session::has('success'))
+<script>
+    swal("Success","{{ Session::get('success') }}",'success' ,{
+     button:true,
+     button:"OK",
+     timer:3000,
+    });
+</script>
+@endif
+@if (Session::has('error'))
+<script>
+    swal("Error","{{ Session::get('error') }}",'error' ,{
+     button:true,
+     button:"OK",
+     timer:3000,
+    });
+</script>
+@endif
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         const nextButtons = document.querySelectorAll(".document-next-btn");
@@ -16,20 +36,16 @@
             const currentStep = this.closest(".document-step");
             const nextButton = currentStep.querySelector(".document-next-btn");
 
-            // Check if all required inputs in the current step are filled
             const allInputsFilled = Array.from(currentStep.querySelectorAll(
                 "input[required], select[required]")).every(input => input.value.trim() !== '');
 
-            // Display the next button if all inputs are filled, otherwise hide it
             nextButton.style.display = allInputsFilled ? "block" : "none";
         }
 
-        // Hide all next buttons initially
         nextButtons.forEach(function(button) {
             button.style.display = "none";
         });
 
-        // Add event listeners for next buttons
         nextButtons.forEach(function(button) {
             button.addEventListener("click", function() {
                 const currentStep = button.closest(".document-step");
@@ -38,7 +54,6 @@
             });
         });
 
-        // Add event listeners for previous buttons
         prevButtons.forEach(function(button) {
             button.addEventListener("click", function() {
                 const currentStep = button.closest(".document-step");
@@ -47,7 +62,6 @@
             });
         });
 
-        // Add event listeners for input fields to toggle next button visibility
         const inputFields = document.querySelectorAll(".document-section input, .document-section select");
         inputFields.forEach(function(input) {
             input.addEventListener("input", toggleNextButtonVisibility);
@@ -65,14 +79,12 @@
             const fileType = getFileType(file.name);
 
             if (fileType === 'pdf') {
-                // Display PDF
                 displayPDF(fileData);
             } else if (fileType === 'docx' || fileType === 'doc') {
                 alert(
                     'Word documents are not supported for direct display. You may need to convert them to PDF or use a document viewer.'
                 );
             } else {
-                // Display image
                 displayImage(fileData);
             }
         };
@@ -91,7 +103,6 @@
         });
 
         loadingTask.promise.then(function(pdf) {
-            // Fetch the first page
             pdf.getPage(1).then(function(page) {
                 const canvas = document.createElement('canvas');
                 const context = canvas.getContext('2d');
@@ -99,17 +110,14 @@
                     scale: 1
                 });
 
-                // Set canvas dimensions
                 canvas.height = viewport.height;
                 canvas.width = viewport.width;
 
-                // Render PDF page into canvas context
                 const renderContext = {
                     canvasContext: context,
                     viewport: viewport
                 };
                 page.render(renderContext).promise.then(function() {
-                    // Display the rendered page on the chosen file image
                     const chosenFileImage = document.getElementById('chosen-file-image');
                     chosenFileImage.src = canvas.toDataURL();
                 });
@@ -138,13 +146,11 @@
 
         if (draggedElement && draggedElement.tagName === 'DIV' && draggedElement.className.includes('field')) {
             var clone = draggedElement.cloneNode(true);
-            clone.id = generateUniqueId(); // Assign a unique ID to the cloned element
+            clone.id = generateUniqueId(); 
 
-            // Remove any existing close button event listeners
             var closeButton = clone.querySelector('.close-button');
             closeButton.removeEventListener('click', handleCloseButtonClick);
 
-            // Add event listener to the cloned close button
             closeButton.addEventListener('click', handleCloseButtonClick);
 
             var draggedElementsContainer = document.getElementById('dragged-elements-container');
@@ -164,7 +170,6 @@
             closeButton.className = 'close-button';
             closeButton.textContent = '×';
 
-            // Add event listener to the new close button
             closeButton.addEventListener('click', handleCloseButtonClick);
 
             inputWrapper.appendChild(closeButton);
@@ -197,16 +202,13 @@
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         document.querySelector('.complete-btn').addEventListener('click', function() {
-            // Gather data from all forms
             const formData = new FormData();
 
-            // Step 1: Add Documents
             const fileInput = document.getElementById('document-choose-file');
             if (fileInput.files.length > 0) {
                 formData.append('file', fileInput.files[0]);
             }
 
-            // Step 2: Add Recipients
             const recipientName = document.querySelector('.document-recipients-input').value;
             const recipientEmail = document.querySelector('.document-recipients-email').value;
             const recipientAction = document.querySelector('.document-recipients-action').value;
@@ -214,14 +216,12 @@
             formData.append('recipient_email', recipientEmail);
             formData.append('recipient_action', recipientAction);
 
-            // Step 3: Add Fields
             const fields = document.querySelectorAll('.field-value');
             fields.forEach((field, index) => {
                 formData.append(`field_${index}_name`, field.name);
                 formData.append(`field_${index}_value`, field.value);
             });
 
-            // Send AJAX request
             fetch('/testing', {
                     method: 'POST',
                     body: formData,
@@ -234,7 +234,6 @@
                 .then(response => response.json())
                 .then(data => {
                     console.log(data);
-                    // Handle response from the controller
                 })
                 .catch(error => {
                     console.error('Error:', error);

@@ -1,33 +1,24 @@
-@include('layouts.links')
-@include('layouts.navbar')
-<div class="container-fluid">
-    <div class="row">
-        @include('layouts.sidebar')
-        <main>
-            <div class="mt-4"></div>
-            @if (session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
+<!DOCTYPE html>
+<html lang="en">
 
-            @if (session('status'))
-                <div class="alert alert-success">
-                    {{ session('status') }}
-                </div>
-            @endif
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>{{ env('APP_NAME') }} - @stack('title')</title>
+    @include('partials.styles')
+    @stack('styles')
+</head>
 
-            <!-- Show Error Message -->
-            @if (session('error'))
-                <div class="alert alert-danger">
-                    {{ session('error') }}
-                </div>
-            @endif
-
-
-            @yield('content')
-        </main>
+<body>
+    <div class="loader" style="display: none;"></div>
+    @include('partials.navbar')
+    @include('partials.sidebar')
+    <div class="main-content">
+        @yield('content')
     </div>
-</div>
-</div>
-@include('layouts.footer')
+    @include('partials.scripts')
+    @stack('scripts')
+</body>
+
+</html>

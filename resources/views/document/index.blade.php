@@ -1,19 +1,8 @@
 @extends('layouts.app')
+@push('title')
+    Document
+@endpush
 @section('content')
-    <!DOCTYPE html>
-    <html lang="en">
-
-    <head>
-        <meta charset="UTF-8">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>DealDocSign Documents</title>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-        <link rel="stylesheet" href="{{ asset('assets/css/main.css') }}">
-    </head>
-
-    <body>
-        <div class="loader" style="display: none;"></div>
         <div class="container template-page">
             <div class="top-head">
                 <div class="heading">
@@ -440,91 +429,62 @@
                 </table>
             </div>
         </div>
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
-        <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.0.0/dist/html2canvas.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"
-            integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA=="
-            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-        <script src="{{ asset('assets/js/app.js') }}"></script>
-        <script>
-            $('.move-to').hover(function() {
-                $(this).closest('.move-to').find('.move-to-dropdown').show();
-            }, function() {
-                // $(this).closest('.dropdown').find('.move-to-dropdown').hide();
-            });
-
-            function openTab(evt, tabName) {
-                var i, tabcontent, tablinks;
-                tabcontent = document.getElementsByClassName("tabcontent");
-                for (i = 0; i < tabcontent.length; i++) {
-                    tabcontent[i].style.display = "none";
-                }
-                tablinks = document.getElementsByClassName("tablinks");
-                for (i = 0; i < tablinks.length; i++) {
-                    tablinks[i].className = tablinks[i].className.replace(" active", "");
-                }
-                document.getElementById(tabName).style.display = "block";
-                evt.currentTarget.className += " active";
-            }
-
-            // By default open the "All" tab
-            document.getElementById("defaultOpen").click();
-
-
-            $(document).ready(function() {
-                $('.move-to-folder').on('click', function(e) {
-                    e.preventDefault();
-                    var folderId = $(this).data('folder-id');
-                    var documentId = $(this).data('document-id');
-                    var folderName = $(this).text();
-                    $.ajax({
-                        type: 'POST',
-                        url: '{{ route('document.update-folder') }}',
-                        data: {
-                            '_token': '{{ csrf_token() }}',
-                            'folder_id': folderId,
-                            'document_id': documentId
-                        },
-                        beforeSend: function(response) {
-                            $('.loader').show();
-                        },
-                        success: function(response) {
-                            $('.loader').hide();
-                            console.log(response);
-                            swal("Success", "Document moved to folder '" + folderName + "'",
-                                'success', {
-                                    button: true,
-                                    button: "OK",
-                                    timer: 3000,
-                                });
-                        }
-                    });
-                });
-            });
-        </script>
-        @if (Session::has('success'))
-            <script>
-                swal("Success", "{{ Session::get('success') }}", 'success', {
-                    button: true,
-                    button: "OK",
-                    timer: 3000,
-                });
-            </script>
-        @endif
-        @if (Session::has('error'))
-            <script>
-                swal("Error", "{{ Session::get('error') }}", 'error', {
-                    button: true,
-                    button: "OK",
-                    timer: 3000,
-                });
-            </script>
-        @endif
-    </body>
-
-    </html>
 @endsection
+@push('scripts')
+<script>
+    $('.move-to').hover(function() {
+        $(this).closest('.move-to').find('.move-to-dropdown').show();
+    }, function() {
+        // $(this).closest('.dropdown').find('.move-to-dropdown').hide();
+    });
+
+    function openTab(evt, tabName) {
+        var i, tabcontent, tablinks;
+        tabcontent = document.getElementsByClassName("tabcontent");
+        for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].style.display = "none";
+        }
+        tablinks = document.getElementsByClassName("tablinks");
+        for (i = 0; i < tablinks.length; i++) {
+            tablinks[i].className = tablinks[i].className.replace(" active", "");
+        }
+        document.getElementById(tabName).style.display = "block";
+        evt.currentTarget.className += " active";
+    }
+
+    // By default open the "All" tab
+    document.getElementById("defaultOpen").click();
+
+
+    $(document).ready(function() {
+        $('.move-to-folder').on('click', function(e) {
+            e.preventDefault();
+            var folderId = $(this).data('folder-id');
+            var documentId = $(this).data('document-id');
+            var folderName = $(this).text();
+            $.ajax({
+                type: 'POST',
+                url: '{{ route('document.update-folder') }}',
+                data: {
+                    '_token': '{{ csrf_token() }}',
+                    'folder_id': folderId,
+                    'document_id': documentId
+                },
+                beforeSend: function(response) {
+                    $('.loader').show();
+                },
+                success: function(response) {
+                    $('.loader').hide();
+                    console.log(response);
+                    swal("Success", "Document moved to folder '" + folderName + "'",
+                        'success', {
+                            button: true,
+                            button: "OK",
+                            timer: 3000,
+                        });
+                }
+            });
+        });
+    });
+</script>
+@endpush

@@ -7,7 +7,7 @@
     <script src="https://kit.fontawesome.com/64d58efce2.js" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}" />
 
-    <title>Sign in & Sign up Form</title>
+    <title>{{ env('APP_NAME') }}</title>
     <style>
         .text-danger{
             color: #EA5455;
