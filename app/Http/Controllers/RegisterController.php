@@ -8,7 +8,7 @@ use App\Models\User;
 
 class RegisterController extends Controller
 {
-   
+
 public function register(Request $request)
 {
     try {
@@ -29,11 +29,8 @@ public function register(Request $request)
         return redirect()->back();
     } catch (ValidationException $e) {
         $errorMessages = $e->validator->getMessageBag()->all();
-        $errorMessage = implode(', ', $errorMessages); 
+        $errorMessage = implode(', ', $errorMessages);
         return redirect()->back()->with('error', $errorMessage);
     }
 }
-
-
-
 }

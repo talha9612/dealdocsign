@@ -34,9 +34,9 @@ class SendDocumentJob implements ShouldQueue
                 return;
             }
         }
-    
+
         $senderAddress = 'your_email_address@example.com';
-    
+
         \Mail::send('emails.document', ['document' => $this->document, 'resepName' => $this->resepName], function ($message) use ($senderAddress) {
             $message->from($senderAddress);
             $message->to($this->email);

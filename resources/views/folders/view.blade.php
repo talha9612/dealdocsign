@@ -1,73 +1,135 @@
+@extends('layouts.app')
+@section('content')
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+    <title>DealDocSign Documents</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('assets/css/document.css') }}">
     <style>
-        .container {
-            max-width: 800px;
-            margin: 40px auto;
-            padding: 20px;
-            background-color: #f9f9f9;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+                .loader{
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            background: url('{{ asset('assets/img/spinner2.gif') }}') 50% 50% no-repeat rgb(63 62 51 / 27%);
+            background-size: 120px
+        }
+        /* Table styles */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
         }
 
-        .card {
-            cursor: pointer;
-            width: 300px;
-            background-color: #fff;
+        /* Table bordered styles */
+        .table-bordered {
             border: 1px solid #ddd;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            margin: 20px;
         }
 
-        .card.card-header {
-            background-color: #f7f7f7;
-            padding: 10px;
+        .table-bordered th,
+        .table-bordered td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .table-bordered th {
+            background-color: #f0f0f0;
+        }
+
+        /* Table hover styles */
+        .table-hover tbody tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        /* Thead styles */
+        .thead {
+            background-color: #f0f0f0;
             border-bottom: 1px solid #ddd;
         }
 
-        .card.card-body {
+        .thead th {
+            font-weight: bold;
+            vertical-align: bottom;
+            border-bottom: 2px solid #ddd;
+        }
+
+        /* Th styles */
+        .th {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        /* Tbody styles */
+        .tbody {
+            border-top: 1px solid #ddd;
+        }
+
+        /* Tr styles */
+        .tr {
+            border-bottom: 1px solid #ddd;
+        }
+
+        /* Td styles */
+        .td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .container {
+            max-width: 1200px;
+            /* adjust the max width to your liking */
+            margin: 40px auto;
+            /* add some margin to create space around the container */
             padding: 20px;
+            /* add some padding to create space inside the container */
+            background-color: #fff;
+            /* set a background color, optional */
+            border: 1px solid #ddd;
+            /* add a border, optional */
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            /* add a subtle shadow, optional */
         }
 
-        /* Button styles */
-        .btn {
-            /* Reset button styles */
-            border: none;
-            padding: 10px 20px;
-            text-decoration: none;
-            font-size: 16px;
-            cursor: pointer;
-            border-radius: 5px;
-        }
-
-        /* Primary button styles */
-        .btn-primary {
-            background-color: #337ab7;
-            /* Blue color */
+        .badge-success {
+            background-color: #28a745;
             color: #ffffff;
-            /* White text color */
+            padding: 0.25em 0.5em;
+            font-size: 75%;
+            font-weight: bold;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
         }
 
-        .btn-primary:hover {
-            background-color: #23527c;
-            /* Darker blue color on hover */
+        .badge-warning {
+            background-color: #ff9900;
+            color: #ffffff;
+            padding: 0.25em 0.5em;
+            font-size: 75%;
+            font-weight: bold;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
         }
 
         /* Dropdown styles */
         .dropdown {
             position: relative;
             display: inline-block;
-            float: right;
         }
 
         .dropdown-content {
@@ -75,7 +137,7 @@
             position: absolute;
             background-color: #f9f9f9;
             min-width: 160px;
-            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
             z-index: 1;
         }
 
@@ -93,66 +155,120 @@
         .dropdown:hover .dropdown-content {
             display: block;
         }
-
-        .dropdown:hover .fa-ellipsis-v {
-            color: #337ab7;
-        }
-        .card:hover {
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
-}
     </style>
 </head>
 
 <body>
+    <div class="loader" style="display: none;"></div>
+
     <div class="container">
-        <div style="float: right;">
-            <a class="btn btn-primary" href="{{ route('folders.create') }}">Create Folder</a>
-        </div>
-        <div style="margin-top: 40px;" class="row">
-            @forelse ($folders as $folder)
-            <div class="col-md-6 col-12">
-                <div class="card" onclick="location.href='{{ route('folders.show', $folder->id) }}'">
-                    <div class="card-body">
-                        <div class="dropdown"> <!-- Move the dropdown to the top -->
-                            <i class="fas fa-ellipsis-v" data-toggle="dropdown"></i>
+        <h2 style="text-align: center;">{{ $folder->name }}</h2><br><br>
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Document</th>
+                    <th>Recipients</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($documents as $index=>$document)
+                <tr>
+                    <td>{{ ++$index }}</td>
+                    <td>{{ $document->document_name }}</td>
+                    @php
+                    $resepNames = json_decode($document->resep_name, true);
+                    if (is_array($resepNames)) {
+                        $initials = array_map(function($name) { return substr($name, 0, 1); }, $resepNames);
+                        $initialsString = implode(',', $initials);
+                    } else {
+                        $initialsString = 'Self Signature';
+                    }
+                @endphp
+
+                <td>{{ $initialsString }}</td>
+                    <td>
+                        @if($document->status == 'completed')
+                            <span class="badge badge-success">{{ $document->status }}</span>
+                        @else
+                            <span class="badge badge-warning">{{ $document->status }}</span>
+                        @endif
+                    </td>
+                    <td>
+                        <div class="dropdown">
+                            <button class="dropbtn">More</button>
                             <div class="dropdown-content">
-                                <a href="{{ route('folders.show', $folder->id) }}">View</a>
-                                <a href="{{ route('folders.edit', $folder->id) }}">Edit</a>
-                                <a href="#" onclick="event.preventDefault(); event.stopPropagation(); document.getElementById('delete-folder-{{ $folder->id }}').submit();">Delete</a>
+                                <a href="#" class="delete-btn" data-document-id="{{ $document->id }}">Delete</a>
                             </div>
                         </div>
-                        <p><b>{{ $folder->name }}</b></p>
-                        <form id="delete-folder-{{ $folder->id }}" action="{{ route('folders.destroy', $folder->id) }}" method="post" style="display: none;">
-                            @csrf
-                            @method('DELETE')
-                        </form>
-                    </div>
-                </div>
-            </div>
-        @empty
-            No Folders Found
-        @endforelse
-        </div>
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td style="text-align: center;" colspan="5">No documents found.</td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+
     </div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    @if (Session::has('success'))
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.0.0/dist/html2canvas.min.js"></script>
+
+    <script src="{{ asset('assets/js/app.js') }}"></script>
     <script>
-        swal("Success","{{ Session::get('success') }}",'success' ,{
-         button:true,
-         button:"OK",
-         timer:3000,
+        $(document).ready(function() {
+            $('.delete-btn').on('click', function(e) {
+                e.preventDefault();
+                var documentId = $(this).data('document-id');
+                $.ajax({
+                    type: 'POST',
+                    url: '{{ route('documents.folder.update', ':id') }}'.replace(':id', documentId),
+                    data: {
+                        '_token': '{{ csrf_token() }}',
+                        'folder_id': null
+                    },
+                    beforeSend: function(response){
+                        $('.loader').show();
+                    },
+                    success: function(data) {
+                        swal("Success","Document Deleted to the folder",'success' ,{
+                            button:true,
+                            button:"OK",
+                            timer:3000,
+                        });
+                        window.location.reload();
+                    }
+                });
+            });
         });
     </script>
-    @endif
-    @if (Session::has('error'))
-    <script>
-        swal("Error","{{ Session::get('error') }}",'error' ,{
-         button:true,
-         button:"OK",
-         timer:3000,
-        });
-    </script>
-    @endif
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        @if (Session::has('success'))
+        <script>
+            swal("Success","{{ Session::get('success') }}",'success' ,{
+             button:true,
+             button:"OK",
+             timer:3000,
+            });
+        </script>
+        @endif
+        @if (Session::has('error'))
+        <script>
+            swal("Error","{{ Session::get('error') }}",'error' ,{
+             button:true,
+             button:"OK",
+             timer:3000,
+            });
+        </script>
+        @endif
 </body>
 
 </html>
+@endsection

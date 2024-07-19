@@ -25,7 +25,7 @@ class DocumentController extends Controller
         return view('document.view' ,$data);
     }
 
-   
+
 
   public function download($id)
     {
