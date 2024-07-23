@@ -3,7 +3,7 @@
     Folder Edit
 @endpush
 @section('content')
-    <div class="container">
+    <div class="container create-folder">
         <div style="float: right;">
             <a class="btn btn-primary" href="{{ route('folders.index') }}">Folder</a>
         </div>

@@ -15,10 +15,10 @@
             </div>
             <div class="tab">
                 <button class="tablinks active" onclick="openTab(event, 'All')" id="defaultOpen">All</button>
-                <button class="tablinks" onclick="openTab(event, 'INeedToSign')">I Need to Sign</button>
-                <button class="tablinks" onclick="openTab(event, 'WaitingForOthers')">Waiting for Others</button>
-                <button class="tablinks" onclick="openTab(event, 'ExpiringSoon')">Expiring Soon</button>
-                <button class="tablinks" onclick="openTab(event, 'Completed')">Completed</button>
+                <button class="tablinks" onclick="openTab(event, 'INeedToSign')" id="slefsigned">I Need to Sign</button>
+                <button class="tablinks" onclick="openTab(event, 'WaitingForOthers')" id="waiting">Waiting for Others</button>
+                <button class="tablinks" onclick="openTab(event, 'ExpiringSoon')" id="expriring">Expiring Soon</button>
+                <button class="tablinks" onclick="openTab(event, 'Completed')" id="compelted">Completed</button>
                 <button class="tablinks" onclick="openTab(event, 'Draft')">Draft</button>
             </div>
 
@@ -60,7 +60,7 @@
                                 </td>
                                 <td>
                                     <div class="dropdown">
-                                        <button class="dropbtn">More</button>
+                                        <span class="dropbtn">More</span>
                                         <div class="dropdown-content">
                                             <a href="{{ route('document.view', $document->id) }}" class="view-document">View
                                                 Document</a>

@@ -15,8 +15,6 @@ input {
   justify-content: space-between;
   align-items: center;
   padding: 10px;
-  background-color: #f8f9fa;
-  border-bottom: 1px solid #e0e0e0;
 }
 
 .user-info {
@@ -91,8 +89,7 @@ input {
   position: relative;
   width: 100%;
   background-color: #fff;
-  min-height: 100vh;
-  overflow: hidden;
+  min-height: 100vh;  
 }
 
 .forms-container {
@@ -464,11 +461,11 @@ form.sign-in-form {
 }
 
 .sidebar {
-  width: 300px;
+  width: 220px;
   box-sizing: border-box;
   min-height: 100vh;
-  border-right: 2px solid #dbe0e5;
   padding-top: 30px;
+  background: #36404e;
 }
 
 .sidebar h2 {
@@ -478,7 +475,7 @@ form.sign-in-form {
 
 .sidebar a {
   display: block;
-  color: #333;
+  color: #fff;
   text-decoration: none;
   padding: 10px 0;
   margin: 10px 0;
@@ -486,7 +483,8 @@ form.sign-in-form {
   padding: 10px 20px;
 }
 .sidebar a:hover {
-  background-color: #f0f0f0;
+  background-color: rgba(0, 194, 167, 0.1);
+    font-weight: bold;
 }
 
 .sidebar i {
@@ -495,8 +493,8 @@ form.sign-in-form {
 
 .start-now {
   display: block;
-  background-color: #00a2ff;
-  color: white;
+  background-color: rgba(0, 194, 167, 0.1);
+    color: #fff;
   padding: 10px 20px;
   border: none;
   border-radius: 5px;
@@ -508,9 +506,13 @@ form.sign-in-form {
 
 .main-content {
   margin: 0 auto;
-  max-width: 900px;
+  /* max-width: 900px; */
   padding: 20px;
   width: calc(100% - 270px);
+}
+.front-page{
+  max-width: 1000px;
+  margin: 0 auto;
 }
 
 .dashboard-header {
@@ -518,7 +520,8 @@ form.sign-in-form {
   justify-content: space-between;
   align-items: center;
   padding: 20px;
-  border-bottom: 2px solid #dbe0e5;
+  background: #36404e;
+  color: #fff;
 }
 .strt-btn{
   border-top: 2px solid #dbe0e5;
@@ -565,7 +568,7 @@ form.sign-in-form {
 }
 .sign-box {
   background: #fff;
-  border-radius: 32px;
+  border-radius: 25px;
   box-shadow: 0 36px 58px 0 rgba(43, 43, 88, 0.08);
   transition: 0.3s;
   text-align: center;
@@ -583,14 +586,14 @@ form.sign-in-form {
 }
 
 .sign-box:hover {
-  background: #2361f9;
+  background: rgba(0, 194, 167, 0.1);
   box-shadow: 0 36px 58px 0 rgba(43, 43, 88, 0.18);
   transition: all 0.2s linear;
   transform: translateY(-5px);
 }
 
 .sign-box:hover h3 {
-  color: #fff;
+  color: rgb(0 156 134);
 }
 
 .documents-sections {
@@ -793,7 +796,9 @@ body {
 .document-step.active {
   display: block;
 }
-
+.create-folder form{
+  display: block;
+}
 
 
 @media (max-width: 570px) {

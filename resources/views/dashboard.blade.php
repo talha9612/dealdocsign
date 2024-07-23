@@ -3,6 +3,7 @@
     Home
 @endpush
 @section('content')
+    <div class="front-page">
     <div class="signature-section">
         <a href="{{ route('add.signature') }}">
             <div class="sign-box">
@@ -54,4 +55,5 @@
             </div>
         </div>
     </div>
+</div>
 @endsection

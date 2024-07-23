@@ -362,7 +362,7 @@
             border-bottom: 1px solid #000;
         }
         .container {
-                max-width: 800px;
+                /* max-width: 800px; */
                 margin: 40px auto;
                 padding: 20px;
                 background-color: #f9f9f9;
@@ -372,30 +372,21 @@
             }
 
             /* Add some basic styling to our card */
-            .card {
+            /* .card {
                 width: 90%;
-                background-color: #fff;
-                border: 1px solid #ddd;
-                height: 120px;
                 border-radius: 10px;
                 padding: 20px;
-                box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-                margin: 20px;
             }
 
             .card .card-header {
                 padding: 10px;
-            }
-
-            .card .card-body {
-                padding: 20px;
-            }
+            } */
 
             /* Button styles */
             .btn {
                 /* Reset button styles */
                 border: none;
-                padding: 10px 20px;
+                padding: 16px 20px;
                 text-decoration: none;
                 font-size: 16px;
                 cursor: pointer;
@@ -416,9 +407,9 @@
             }
 
             .form-control {
-                /* General styles */
+               margin-top:20px; 
                 display: block;
-                width: 80%;
+                width: 40%;
                 padding: 0.5rem 0.75rem;
                 font-size: 1rem;
                 font-family: inherit;
