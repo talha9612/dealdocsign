@@ -3,14 +3,17 @@
     Folder
 @endpush
 @section('content')
+    <div class="folder-page">
         <div class="container">
             <div style="float: right;">
                 <a class="btn btn-primary" href="{{ route('folders.create') }}">Create Folder</a>
             </div>
             <div style="margin-top: 40px;" class="row">
                 @forelse ($folders as $folder)
-                    <div class="col-md-6 col-12">
+                    <div class="col-md-6 col-12 cards">
+                        
                         <div class="card" onclick="location.href='{{ route('folders.show', $folder->id) }}'">
+                            <i class="fa fa-folder folder-icon" aria-hidden="true"></i>
                             <div class="card-body">
                                 <div class="dropdown"> <!-- Move the dropdown to the top -->
                                     <i class="fas fa-ellipsis-v" data-toggle="dropdown"></i>
@@ -36,5 +39,5 @@
                 @endforelse
             </div>
         </div>
- 
+    </div>
 @endsection

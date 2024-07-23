@@ -132,6 +132,12 @@
     position: relative;
     display: inline-block;
 }
+.template-page .dropdown .dropbtn{
+    display: block;
+    position: relative;
+    color: #23527c;
+    text-decoration: underline;
+}
 
 .template-page .dropdown-content {
     display: none;
@@ -140,6 +146,8 @@
     min-width: 160px;
     box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
     z-index: 1;
+    top: 18px;
+    padding-top: 20px;
 }
 
 .template-page .dropdown-content:hover {
@@ -249,13 +257,15 @@
 
 .folder-page .card {
     cursor: pointer;
-    width: 300px;
-    background-color: #fff;
+    width: 170px;
+    background-color: rgba(0, 194, 167, 0.1);
     border: 1px solid #ddd;
     border-radius: 10px;
-    padding: 20px;
+    padding: 10px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     margin: 20px;
+    position: relative;
+    float: left;
 }
 
 .folder-page .card.card-header {
@@ -279,37 +289,45 @@
 }
 
 .folder-page .btn-primary {
-    background-color: #337ab7;
-    /* Blue color */
-    color: #ffffff;
-    /* White text color */
+    background-color: rgba(0, 194, 167, 0.1);
+    color: rgb(0 156 134);
+    width: 170px;
+    padding: 16px 10px;
+    text-align: center;
+    position: relative;
+    display: block;
+    overflow: hidden;
+    margin: 0;
 }
 
 .folder-page .btn-primary:hover {
     background-color: #23527c;
-    /* Darker blue color on hover */
 }
 
-.folder-page .dropdown {
-    position: relative;
-    display: inline-block;
-    float: right;
+.folder-page .dropdown i{
+    position: absolute;
+    top: 10px;
+    rotate: 90deg;
+    right: 15px;
 }
 
 .folder-page .dropdown-content {
     display: none;
     position: absolute;
     background-color: #f9f9f9;
-    min-width: 160px;
-    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    min-width: 90px;
+    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
     z-index: 1;
+    top: 22px;
+    padding-top: 10px;
 }
 
 .folder-page .dropdown-content a {
     color: black;
-    padding: 12px 16px;
+    padding: 5px 10px;
     text-decoration: none;
     display: block;
+    font-size: 14px;
 }
 
 .folder-page .dropdown-content a:hover {
@@ -326,4 +344,40 @@
 
 .folder-page .card:hover {
     box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+}
+.folder-page .card .folder-icon{
+    font-size: 80px;
+    color: rgb(0 156 134);
+}
+.account-container{
+    text-align: left;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 36px 58px 0 rgba(43, 43, 88, 0.08);
+    position: relative;
+    padding: 30px;
+    padding-top: 50px;
+    margin-bottom: 30px;
+    width: 50%;
+}
+.account-container h3{
+    position: absolute;
+    top: -20px;
+    font-size: 25px;
+    background-color: rgba(0, 194, 167, 0.1);
+    padding: 10px;
+}
+.account-container form{
+    display: block;
+    padding: 0;
+}
+.account-page{
+    display: flex;
+    gap: 20px;
+    justify-content: space-between;
+    margin-top: 30px;
+}
+.account-page .form-control{
+    width: 100%;
+    margin: 10px 0px;
 }

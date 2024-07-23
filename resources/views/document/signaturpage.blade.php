@@ -171,25 +171,25 @@
                 <h2>Add Recipients</h2>
                 <form id="document-form-step-2" class="document-form-step-2">
                     <div class="document-recipients-box">
-
+                
                         <br>
                         <div class="recpients-fields">
                             <div class="recp-field">
                                 <input type="text" class="document-recipients-input" placeholder="Recipient Name"
-                                    list="document-recipients-suggestions" name="resep_name[]">
+                                       list="document-recipients-suggestions" name="resep_name[]" required>
                             </div>
                             <div class="recp-field">
                                 <input type="email" class="document-recipients-email" placeholder="Recipient Email"
-                                    required name="resep_email[]">
+                                       name="resep_email[]" required>
                             </div>
                             <div class="recp-field">
-                                <select class="document-recipients-action">
+                                <select class="document-recipients-action" required>
+                                    <option value="" disabled selected>Select an Action</option>
                                     <option value="needs-to-sign">Needs to Sign</option>
                                 </select>
                             </div>
-
                         </div>
-
+                
                         <div class="document-recipients-add-box">
                             <button type="button" class="document-add-btn">+ Add Recipients</button>
                         </div>
@@ -202,6 +202,7 @@
                         </div>
                     </div>
                 </form>
+                
             </div>
         </div>
     </div>
@@ -281,7 +282,7 @@
     </div>
 
     <div class="document-container">
-        <div class="document-step document-step-4 active">
+        <div class="document-step document-step-4">
             <h2 class="document-step-title">Review and Send</h2>
             <div class="document-section document-section-4">
                 <div class="step4-head">
