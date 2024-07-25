@@ -390,7 +390,7 @@
                 <h2>Add Documents</h2>
                 <form id="document-form-step-1" class="document-form-step-1">
                     <div class="document-upload-box">
-                        <div class="document-template-dropdown">
+                        {{-- <div class="document-template-dropdown">
                             <h3 for="document-template">Choose Template</h3>
                             <select id="document-template" class="document-template">
                                 <option value="">Select template</option>
@@ -398,7 +398,7 @@
                                 <option value="template2">Template 2</option>
                             </select>
                         </div>
-                        <div class="seprater">OR</div>
+                        <div class="seprater">OR</div> --}}
                         <h3>Upload Files</h3>
                         <div class="drop-image">
                             <p>Drop one or more files here or</p>

@@ -9,7 +9,10 @@ use App\Http\Controllers\ProviderController;
 use App\Http\Controllers\RecipientsController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SignatureController;
+use App\Http\Controllers\TemplateController;
+use App\Http\Controllers\TemplateControllera;
 use Illuminate\Support\Facades\Route;
+
 
 
 
@@ -59,18 +62,17 @@ Route::prefix('user')->group(function () {
     Route::get('edit/{id}' , [SignatureController::class, 'edit'])->name('document.edit');
 
     Route::get('document' , [DocumentController::class , 'index'])->name('document.index');
-    Route::get('document-view/{id}' , [DocumentController::class , 'view'])->name('document.view');
+    Route::get('document-view/{primary_id}' , [DocumentController::class , 'view'])->name('document.view');
     Route::get('document/download/{id}', [DocumentController::class , 'download'])->name('document.download');
-    Route::get('document/soft-delete/{id}', [DocumentController::class , 'softDelete'])->name('document.soft-delete');
+    Route::get('document/soft-delete/{primary_id}', [DocumentController::class , 'softDelete'])->name('document.soft-delete');
     Route::get('document/delete/{id}', [DocumentController::class , 'delete'])->name('document.delete');
     Route::get('trash' , [DocumentController::class, 'trash'])->name('trash');
     Route::get('restore/{id}' , [DocumentController::class, 'restore'])->name('document.restore');
-    Route::get('template' , [DocumentController::class, 'template'])->name('template');
         Route::post('document/duplicate', [DocumentController::class , 'duplicate'])->name('document.duplicate');
         Route::post('document/update-folder', [DocumentController::class , 'updateFolder'])->name('document.update-folder');
 
         Route::resource('folders', FolderController::class);
-        Route::post('documents/folder/{id}', [FolderController:: class , 'folderUpdate'])->name('documents.folder.update');
+        Route::post('documents/folder/{id}', [FolderController:: class , 'folderDelete'])->name('documents.folder.delete');
 
         Route::get('account' , [AccountController::class , 'account'])->name('account');
         Route::post('account-update' , [AccountController::class , 'accountUpdate'])->name('account.update');
@@ -78,10 +80,21 @@ Route::prefix('user')->group(function () {
 Route::prefix('document')->group(function () {
     Route::get('/add-signature', [HomeController::class, 'signaturepage'])->name('add.signature');
         Route::get('/self-signature', [HomeController::class, 'selfsignaturepage'])->name('self.signature');
+        Route::get('/document/search', [DocumentController::class , 'searchDocuments'])->name('document.search');
+
+    Route::get('document-update/{primary_id}' , [RecipientsController::class , 'view'])->name('document.update');
+    Route::post('/documents/{primary_id}/update', [RecipientsController::class , 'update'])->name('update-document');
+    Route::post('/document/save-folder', [FolderController::class , 'saveFolder'])->name('document.save-folder');
 
 
-    Route::get('document-update/{id}' , [RecipientsController::class , 'view'])->name('document.update');
-    Route::post('/documents/{id}/update', [RecipientsController::class , 'update'])->name('update-document');
+    Route::get('template' , [TemplateController::class, 'template'])->name('template');
+    Route::get('create-template' , [TemplateController::class , 'createTemplate'])->name('createTemplate');
+    Route::post('store-template' , [TemplateController::class , 'storeTemplate'])->name('storeTemplate');
+    Route::get('view-template/{primary_id}' , [TemplateController::class , 'viewTemplate'])->name('viewTemplate');
+    Route::get('edit-template/{primary_id}' , [TemplateController::class , 'editTemplate'])->name('editTemplate');
+    Route::post('update-template/{primary_id}' , [TemplateController::class , 'updateTemplate'])->name('updateTemplate');
+    Route::get('delete-template/{primary_id}' , [TemplateController::class , 'deleteTemplate'])->name('deleteTemplate');
+
 });
 
 });

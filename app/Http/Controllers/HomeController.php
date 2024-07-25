@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Signature;
 use App\Models\Document;
+use App\Models\Template;
 
 class HomeController extends Controller
 {
@@ -19,6 +20,7 @@ class HomeController extends Controller
         $data['drawSignatures'] = Signature::where('user_id',auth()->user()->id)->get();
         $data['createSignatures'] = Signature::where('user_id',auth()->user()->id)->get();
         $data['myTemaplates'] = Document::where('user_id',auth()->user()->id)->get();
+        $data['templates'] = Template::where('user_id' , auth()->user()->id)->get();
         return view ('document.signaturpage' ,$data);
     }
 

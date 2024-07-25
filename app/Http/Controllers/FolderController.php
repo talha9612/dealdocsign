@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Document;
+use App\Models\DocumentFolder;
 use App\Models\Folder;
+use DB;
 use Illuminate\Http\Request;
+use Str;
 
 class FolderController extends Controller
 {
@@ -25,6 +28,7 @@ class FolderController extends Controller
         $store = Folder::create([
             'user_id' => auth()->user()->id,
             'name' => $request->name,
+            'primary_id' => Str::random(10),
         ]);
 
         if(!empty($store->id)){
@@ -34,8 +38,8 @@ class FolderController extends Controller
         }
     }
 
-    public function edit($id){
-        $data['folder'] = Folder::where('id',$id)->firstorfail();
+    public function edit($primary_id){
+        $data['folder'] = Folder::where('primary_id',$primary_id)->firstorfail();
         return view('folders.edit' ,$data);
     }
 
@@ -55,8 +59,8 @@ class FolderController extends Controller
         }
     }
 
-    public function destroy($id){
-        $folder = Folder::where('id',$id)->delete();
+    public function destroy($primary_id){
+        $folder = Folder::where('primary_id',$primary_id)->delete();
         if($folder > 0){
             return redirect()->route('folders.index')->with('success' , 'Folder Deleted Successfully!');
         }else{
@@ -64,23 +68,39 @@ class FolderController extends Controller
         }
     }
 
-    public function show($id){
-        $data['folder'] = Folder::where('id',$id)->firstorfail();
-        $data['documents'] = Document::where('folder_id' , $data['folder']->id)->get();
-        return view('folders.view' ,$data);
+    public function show($primary_id){
+        $primary = $primary_id;
+        $primary = Folder::where('primary_id' , $primary_id)->firstorfail();
+        $folders = DocumentFolder::where(['user_id' => auth()->user()->id , 'folder_id' => $primary->id])->get();
+        return view('folders.view' , compact('folders' , 'primary'));
     }
 
 
 
-    public function folderUpdate(Request $request, $id)
+    public function folderDelete(Request $request, $id)
     {
-        $document = Document::find($id);
+        $document = DocumentFolder::where('id',$id)->delete();
         if ($document) {
-            $document->folder_id = null;
-            $document->save();
             return response()->json(['message' => 'Folder ID updated to null']);
         } else {
             return response()->json(['error' => 'Document not found'], 404);
         }
+    }
+
+    public function saveFolder(Request $request)
+    {
+        $folderId = $request->input('folder_id');
+        $documentId = $request->input('document_id');
+        $userId = auth()->user()->id;
+        if (DocumentFolder::where('folder_id', $request->folder_id)->where('document_id', $request->document_id)->exists()) {
+            return response()->json(['status' => 'exists']);
+        }
+        DB::table('document_folders')->insert([
+            'folder_id' => $folderId,
+            'document_id' => $documentId,
+            'user_id' => $userId,
+        ]);
+
+        return response()->json(['success' => true]);
     }
 }

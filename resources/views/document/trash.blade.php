@@ -179,8 +179,8 @@
                         <div class="dropdown">
                             <span class="dropbtn">More</button>
                             <div class="dropdown-content">
-                                <a href="{{ route('document.restore',$document->id) }}">Restore</a>
-                                <a href="{{ route('document.delete',$document->id) }}">Delete</a>
+                                <a href="{{ route('document.restore',$document->primary_id) }}">Restore</a>
+                                <a href="{{ route('document.delete',$document->primary_id) }}">Delete</a>
                             </div>
                         </div>
                     </td>

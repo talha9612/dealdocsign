@@ -11,6 +11,7 @@ class Signature extends Model
 
     protected $fillable = [
         'user_id',
+        'ip_address',
         'drawn_sig',
         'create_sig',
     ];

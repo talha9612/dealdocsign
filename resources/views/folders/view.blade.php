@@ -150,7 +150,7 @@ display: block;
 }
 </style>
     <div class="container">
-        <h2 style="text-align: center;">{{ $folder->name }}</h2><br><br>
+        <h2 style="text-align: center;">{{ $primary->name }}</h2><br><br>
         <table class="table table-bordered table-hover">
             <thead>
                 <tr>
@@ -162,12 +162,12 @@ display: block;
                 </tr>
             </thead>
             <tbody>
-                @forelse ($documents as $index=>$document)
+                @forelse ($folders as $index=>$folder)
                 <tr>
                     <td>{{ ++$index }}</td>
-                    <td>{{ $document->document_name }}</td>
+                    <td>{{ $folder?->document?->document_name }}</td>
                     @php
-                    $resepNames = json_decode($document->resep_name, true);
+                    $resepNames = json_decode($folder?->document?->resep_name, true);
                     if (is_array($resepNames)) {
                         $initials = array_map(function($name) { return substr($name, 0, 1); }, $resepNames);
                         $initialsString = implode(',', $initials);
@@ -178,17 +178,17 @@ display: block;
 
                 <td>{{ $initialsString }}</td>
                     <td>
-                        @if($document->status == 'completed')
-                            <span class="badge badge-success">{{ $document->status }}</span>
+                        @if($folder?->document?->status == 'completed')
+                            <span class="badge badge-success">{{ $folder?->document?->status }}</span>
                         @else
-                            <span class="badge badge-warning">{{ $document->status }}</span>
+                            <span class="badge badge-warning">{{ $folder?->document?->status }}</span>
                         @endif
                     </td>
                     <td>
                         <div class="dropdown">
                             <button class="dropbtn">More</button>
                             <div class="dropdown-content">
-                                <a href="#" class="delete-btn" data-document-id="{{ $document->id }}">Delete</a>
+                                <a href="#" class="delete-btn" data-document-id="{{ $folder?->id }}">Delete</a>
                             </div>
                         </div>
                     </td>
@@ -213,7 +213,7 @@ display: block;
             var documentId = $(this).data('document-id');
             $.ajax({
                 type: 'POST',
-                url: '{{ route('documents.folder.update', ':id') }}'.replace(':id', documentId),
+                url: '{{ route('documents.folder.delete', ':id') }}'.replace(':id', documentId),
                 data: {
                     '_token': '{{ csrf_token() }}',
                     'folder_id': null

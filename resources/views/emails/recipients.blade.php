@@ -385,7 +385,7 @@
                     value="{{ $inputConfig['value'] }}"
                     style="position: absolute; top: {{ $inputConfig['top'] }}; left: {{ $inputConfig['left'] }};">
             @else
-                <p>Invalid signature configuration.</p>
+
             @endif
 
 

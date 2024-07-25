@@ -17,13 +17,15 @@ class SendDocumentJob implements ShouldQueue
     private $resepName;
     private $document;
     private $documentId;
+    private $view; 
 
     public function __construct($email, $resepName, $document)
     {
         $this->email = $email;
         $this->resepName = $resepName;
         $this->document = $document;
-        $this->documentId = $document->id;
+        $this->documentId = $document->primary_id;
+        $this->view = $document->view; 
     }
 
     public function handle()
@@ -34,10 +36,12 @@ class SendDocumentJob implements ShouldQueue
                 return;
             }
         }
-
+    
         $senderAddress = 'your_email_address@example.com';
-
-        \Mail::send('emails.document', ['document' => $this->document, 'resepName' => $this->resepName], function ($message) use ($senderAddress) {
+    
+        $linkText = ($this->view == 2) ? 'Link Expired' : 'View Document'; // add this line
+    
+        \Mail::send('emails.document', ['document' => $this->document, 'resepName' => $this->resepName, 'linkText' => $linkText], function ($message) use ($senderAddress) {
             $message->from($senderAddress);
             $message->to($this->email);
             $message->subject('Document Sent');

@@ -144,8 +144,9 @@
                             <h3 for="document-template">Choose Template</h3>
                             <select id="document-template" class="document-template">
                                 <option value="">Select template</option>
-                                <option value="template1">Template 1</option>
-                                <option value="template2">Template 2</option>
+                                @foreach ($templates as $template)
+                                    <option value="{{ $template->id }}">{{ $template->name }}</option>
+                                @endforeach
                             </select>
                         </div>
                         <div class="seprater">OR</div>

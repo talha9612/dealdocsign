@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\ImageManagerStatic as Image;
-
+use Str;
 
 class SignatureController extends Controller
 {
@@ -44,6 +44,8 @@ class SignatureController extends Controller
 
     $document = new Document();
     $document->user_id = auth()->user()->id;
+    $document->primary_id = Str::random(10);
+    $document->view = '1';
     $document->document_name = $request->input('document_name');
     $document->resep_email = json_encode($request->input('resep_email'));
     $document->resep_name = json_encode($request->input('resep_name'));
@@ -93,6 +95,7 @@ class SignatureController extends Controller
         $user = new Signature();
        $user->user_id = auth()->user()->id;
        $user->drawn_sig = $fileName;
+       $user->ip_address = request()->ip();
        $user->save();
         return redirect()->back()->with('success_message', 'Signature saved successfully!');
     }
@@ -151,7 +154,8 @@ public function savetyped(Request $request)
         // Optionally, you can save $imageName to the database
         $user = new Signature();
         $user->user_id = auth()->user()->id;
-    $user->create_sig = $imageName;
+        $user->create_sig = $imageName;
+        $user->ip_address = request()->ip();
     $user->save();
         return redirect()->back()->with('success', 'Image saved successfully without background!');
     } catch (\Exception $e) {

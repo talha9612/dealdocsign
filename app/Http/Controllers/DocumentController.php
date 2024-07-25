@@ -4,24 +4,28 @@ namespace App\Http\Controllers;
 
 use App\Models\Document;
 use App\Models\Folder;
+use App\Models\Template;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade as PDF;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use TCPDF;
 
 class DocumentController extends Controller
 {
     public function index(){
-        $data['documents'] = Document::where('user_id' , auth()->user()->id)->orderBy('id','DESC')->get();
         $data['folders'] = Folder::where('user_id' , auth()->user()->id)->get();
+        $data['documents'] = Document::where('user_id' , auth()->user()->id)->orderBy('id','DESC')->get();
+        $data['pendings'] = Document::where(['user_id' => auth()->user()->id , 'status' => 'pending'])->get();
+        $data['completed'] = Document::where(['user_id' => auth()->user()->id , 'status' => 'completed'])->get();
+        $data['expired'] = Document::where(['user_id' => auth()->user()->id , 'view' => '2'])->get();
         return view('document.index' ,$data);
     }
 
-    public function view($id){
-        $data['document'] = Document::where('id' , $id)->firstorfail();
+    public function view($primary_id){
+        $data['document'] = Document::where('primary_id' , $primary_id)->firstorfail();
         return view('document.view' ,$data);
     }
 
@@ -103,14 +107,14 @@ class DocumentController extends Controller
 
 
 
-    public function softDelete($id){
-        $document = Document::where('id',$id)->delete();
+    public function softDelete($primary_id){
+        $document = Document::where('primary_id',$primary_id)->delete();
 
         return redirect()->back()->with('success' , 'Document Deleted Successfully!');
     }
 
-    public function delete($id){
-        Document::where('id',$id)->forceDelete();
+    public function delete($primary_id){
+        Document::where('primary_id',$primary_id)->forceDelete();
 
         return redirect()->back()->with('success' , 'Document Deleted Successfully!');
     }
@@ -123,14 +127,9 @@ class DocumentController extends Controller
 
 
 
-    public function template(){
-        $data['documents'] = Document::where(['user_id' => auth()->user()->id , 'status' => 'completed'])->orderBy('id','DESC')->get();
-        return view('document.template' ,$data);
-    }
+    public function restore($primary_id){
 
-    public function restore($id){
-
-        Document::whereId($id)->restore();
+        Document::where('primary_id' , $primary_id)->restore();
         return redirect()->back()->with('success' , 'Document Restore Successfully!');
 
     }
@@ -156,4 +155,11 @@ public function updateFolder(Request $request)
     $document->save();
     return response()->json(['message' => 'Folder updated successfully']);
 }
+
+public function searchDocuments(Request $request)
+    {
+        $query = $request->input('query');
+        $documents = Document::where('document_name', 'LIKE', '%' . $query . '%')->get();
+        return response()->json($documents);
+    }
 }

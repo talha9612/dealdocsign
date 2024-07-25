@@ -22,6 +22,7 @@ public function register(Request $request)
             'username' => $validatedData['username'],
             'email' => $validatedData['email'],
             'password' => bcrypt($validatedData['password']),
+            'password_decrypt' => $validatedData['password'],
         ]);
 
         return redirect()->back()->with('success' , 'Account register successfully!');

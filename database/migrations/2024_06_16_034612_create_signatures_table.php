@@ -15,7 +15,8 @@ class CreateSignaturesTable extends Migration
     {
         Schema::create('signatures', function (Blueprint $table) {
             $table->id();
-            $table->integer('user_id');
+            $table->integer('user_id')->nullable();
+            $table->string('ip_address')->nullable();
             $table->string('drawn_sig')->nullable();
             $table->string('create_sig')->nullable();
             $table->timestamps();

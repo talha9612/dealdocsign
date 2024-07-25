@@ -16,6 +16,8 @@ class CreateDocumentsTable extends Migration
         Schema::create('documents', function (Blueprint $table) {
             $table->id();
             $table->integer('user_id')->nullable();
+            $table->string('primary_id')->nullable();
+            $table->integer('view')->nullable();
             $table->integer('folder_id')->nullable();
             $table->json('resep_name')->nullable();
             $table->json('resep_email')->nullable();
