@@ -150,21 +150,50 @@
                             </select>
                         </div>
                         <div class="seprater">OR</div>
-                        <h3>Upload Files</h3>
                         <div class="drop-image">
+                            <h3>Upload Files</h3>
                             <p>Drop one or more files here or</p>
-                            <input type="file" id="document-choose-file" class="document-choose-file-input"
-                                required>
+                            <input type="file" id="document-choose-file" class="document-choose-file-input" required>
                             <label for="document-choose-file" class="document-choose-file-label">Choose File</label>
                         </div>
-                        <input type="text" class="document-file-name" id="document-file-name"
-                            placeholder="No file chosen" readonly required>
-                        <button type="button" class="document-next-btn ">Next</button>
+                        <input type="text" class="document-file-name" id="document-file-name" placeholder="No file chosen" readonly required>
+                        <button type="button" class="document-next-btn">Next</button>
                         <div id="template-content"></div>
                     </div>
                 </form>
             </div>
         </div>
+        
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const templateDropdown = document.getElementById('document-template');
+                const dropBox = document.querySelector('.drop-image');
+                const fileNameInput = document.getElementById('document-file-name');
+                const fileInput = document.getElementById('document-choose-file');
+                const separator = document.querySelector('.seprater');
+        
+                templateDropdown.addEventListener('change', function() {
+                    if (this.value) {
+                        dropBox.style.display = 'none';
+                        fileNameInput.style.display = 'none';
+                        separator.style.display = 'none';
+                        
+                        // Remove 'required' attribute when hidden
+                        fileInput.removeAttribute('required');
+                        fileNameInput.removeAttribute('required');
+                    } else {
+                        dropBox.style.display = 'block';
+                        fileNameInput.style.display = 'block';
+                        separator.style.display = 'block';
+                        
+                        // Re-add 'required' attribute when visible
+                        fileInput.setAttribute('required', 'required');
+                        fileNameInput.setAttribute('required', 'required');
+                    }
+                });
+            });
+        </script>
+        
 
         <!-- Step 2: Add Recipients -->
         <div class="document-step document-step-2">
