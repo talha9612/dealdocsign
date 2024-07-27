@@ -160,6 +160,7 @@
                         <input type="text" class="document-file-name" id="document-file-name"
                             placeholder="No file chosen" readonly required>
                         <button type="button" class="document-next-btn ">Next</button>
+                        <div id="template-content"></div>
                     </div>
                 </form>
             </div>
@@ -1008,6 +1009,25 @@
                 });
             });
         });
+    </script>
+    <script>
+        $(document).ready(function() {
+    $('#document-template').on('change', function() {
+        var templateId = $(this).val();
+        if (templateId != '') {
+            $.ajax({
+                type: 'GET',
+                url: '{{ route('getTemplateContent') }}',
+                data: {templateId: templateId},
+                success: function(data) {
+                    $('#template-content').html(data);
+                }
+            });
+        } else {
+            $('#template-content').html('');
+        }
+    });
+});
     </script>
 </body>
 

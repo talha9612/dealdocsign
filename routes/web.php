@@ -95,6 +95,7 @@ Route::prefix('document')->group(function () {
     Route::post('update-template/{primary_id}' , [TemplateController::class , 'updateTemplate'])->name('updateTemplate');
     Route::get('delete-template/{primary_id}' , [TemplateController::class , 'deleteTemplate'])->name('deleteTemplate');
 
+    Route::get('/get-template-content', [TemplateController::class , 'getTemplateContent'])->name('getTemplateContent');
 });
 
 });

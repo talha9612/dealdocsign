@@ -86,4 +86,12 @@ class TemplateController extends Controller
             return redirect()->back()->with('error', 'Something went wrong');
         }
     }
+
+
+    public function getTemplateContent(Request $request)
+    {
+        $templateId = $request->input('templateId');
+        $template = Template::find($templateId);
+        return $template->content;
+    }
 }
