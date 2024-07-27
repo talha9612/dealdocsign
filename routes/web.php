@@ -56,7 +56,7 @@ Route::prefix('user')->group(function () {
 });
     Route::post('/testing', [SignatureController::class, 'handleRequest'])->name('handleRequest');
      Route::post('/getsig', [SignatureController::class, 'getsig'])->name('getsig');
-     Route::post('/saveyped-signature', [SignatureController::class, 'savetyped'])->name('save.signature');
+     Route::post('/savetyped-signature', [SignatureController::class, 'savetyped'])->name('save.signature');
      Route::post('/delete-image', [SignatureController::class , 'deleteImage'])->name('delete-image');
     Route::post('image-delete', [SignatureController::class , 'imageDelete'])->name('image-delete');
     Route::get('edit/{id}' , [SignatureController::class, 'edit'])->name('document.edit');
@@ -96,6 +96,10 @@ Route::prefix('document')->group(function () {
     Route::get('delete-template/{primary_id}' , [TemplateController::class , 'deleteTemplate'])->name('deleteTemplate');
 
     Route::get('/get-template-content', [TemplateController::class , 'getTemplateContent'])->name('getTemplateContent');
+
+
+    Route::get('ajax.signature-input' ,[SignatureController::class, 'SignInput'])->name('SignInput');
+    Route::get('ajax.create-signature' ,[SignatureController::class, 'SignCanvas'])->name('SignCanvas');
 });
 
 });

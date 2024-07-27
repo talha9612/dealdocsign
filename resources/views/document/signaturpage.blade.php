@@ -158,7 +158,7 @@
                         </div>
                         <input type="text" class="document-file-name" id="document-file-name" placeholder="No file chosen" readonly required>
                         <button type="button" class="document-next-btn">Next</button>
-                        <div id="template-content"></div>
+                        <div class="template-content"></div>
                     </div>
                 </form>
             </div>
@@ -246,8 +246,8 @@
         <form id="document-form-step-3" class="document-form-step-3">
             <div class="document-fields-box step3-fields-box">
                 <div class="step3-image-prview">
-                    <div class="step3-file-preview" id="dragged-elements-container">
-                        <img id="chosen-file-image" src="#" alt="Selected File Preview" ondrop="drop(event)"
+                    <div class="step3-file-preview " id="dragged-elements-container">
+                        <img id="chosen-file-image" class="template-content" src="#" alt="Selected File Preview" ondrop="drop(event)"
                             ondragover="allowDrop(event)">
                     </div>
                 </div>
@@ -1049,11 +1049,11 @@
                 url: '{{ route('getTemplateContent') }}',
                 data: {templateId: templateId},
                 success: function(data) {
-                    $('#template-content').html(data);
+                    $('.template-content').html(data);
                 }
             });
         } else {
-            $('#template-content').html('');
+            $('.template-content').html('');
         }
     });
 });

@@ -13,5 +13,6 @@ class Template extends Model
         'name',
         'primary_id',
         'content',  
+        'pdf',  
     ];
 }

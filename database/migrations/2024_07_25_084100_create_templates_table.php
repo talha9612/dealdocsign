@@ -18,6 +18,7 @@ class CreateTemplatesTable extends Migration
             $table->integer('user_id');
             $table->string('name');
             $table->string('primary_id');
+            $table->string('pdf');
             $table->longText('content');
             $table->timestamps();
         });

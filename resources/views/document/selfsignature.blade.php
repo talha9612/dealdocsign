@@ -297,7 +297,8 @@
                 <button id="back-btn" style="display: none;">Back</button>
                 <button id="save-signature-btns" style="float: right;" class="btn btn-primary">Sign
                     Now</button>
-                <form id="signature-form" style="display: none;" method="POST" action="/saveyped-signature"
+
+                <form id="signature-form" style="display: none;" enctype="multipart/form-data" method="POST" action="/saveyped-signature"
                     style="display: block;">
                     @csrf <!-- CSRF token for Laravel -->
                     <div class="signature-container">
@@ -352,7 +353,7 @@
                         <a href="#" id="create-new-signature-link" class="mt-3 d-block">Create New </a>
                     @endif --}}
                     <div>
-                        <div style="display: flex; flex-wrap: wrap;" id="signature-list">
+                        <div style="display: flex; flex-wrap: wrap;" id="signature-list" class="signature-print">
                             @include('ajax.create-signature')
                         </div>
 
@@ -415,7 +416,7 @@
         </div>
     </div>
     <!-- Step 3: Add Fields -->
-   <div class="document-step document-step-2">
+    <div class="document-step document-step-2">
         <div class="document-section document-section-3">
         </div>
         <form id="document-form-step-3" class="document-form-step-3">
@@ -523,6 +524,7 @@
         integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA=="
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
     <script src="{{ asset('assets/js/app.js') }}"></script>
 
@@ -833,7 +835,7 @@
                 });
 
                 const signatureImages = document.querySelectorAll(
-                '#dragged-elements-container .imagesDrag');
+                    '#dragged-elements-container .imagesDrag');
                 const signatures = [];
                 signatureImages.forEach(image => {
                     const backgroundImageUrl = image.style.backgroundImage.replace(/url\("(.*)"\)/,
@@ -897,120 +899,225 @@
             evt.currentTarget.className += ' active';
         }
     </script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            var canvas = document.getElementById('signature-pad');
-            var context = canvas.getContext('2d');
-            var isDrawing = false;
-            var signatureDataUrl;
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var canvas = document.getElementById('signature-pad');
+        var context = canvas.getContext('2d');
+        var isDrawing = false;
+        var signatureDataUrl;
 
-            function getMousePos(canvas, event) {
-                var rect = canvas.getBoundingClientRect();
-                return {
-                    x: event.clientX - rect.left,
-                    y: event.clientY - rect.top
-                };
-            }
+        function getMousePos(canvas, event) {
+            var rect = canvas.getBoundingClientRect();
+            return {
+                x: event.clientX - rect.left,
+                y: event.clientY - rect.top
+            };
+        }
 
-            canvas.addEventListener('mousedown', function(event) {
-                isDrawing = true;
+        canvas.addEventListener('mousedown', function(event) {
+            isDrawing = true;
+            var pos = getMousePos(canvas, event);
+            context.beginPath();
+            context.moveTo(pos.x, pos.y);
+        });
+
+        canvas.addEventListener('mousemove', function(event) {
+            if (isDrawing) {
                 var pos = getMousePos(canvas, event);
-                context.beginPath();
-                context.moveTo(pos.x, pos.y);
-            });
+                context.lineTo(pos.x, pos.y);
+                context.stroke();
+            }
+        });
 
-            canvas.addEventListener('mousemove', function(event) {
-                if (isDrawing) {
-                    var pos = getMousePos(canvas, event);
-                    context.lineTo(pos.x, pos.y);
-                    context.stroke();
-                }
-            });
+        canvas.addEventListener('mouseup', function() {
+            isDrawing = false;
+            context.closePath();
+        });
 
-            canvas.addEventListener('mouseup', function() {
-                isDrawing = false;
-                context.closePath();
-            });
+        canvas.addEventListener('mouseout', function() {
+            isDrawing = false;
+            context.closePath();
+        });
 
-            canvas.addEventListener('mouseout', function() {
-                isDrawing = false;
-                context.closePath();
-            });
+        document.getElementById('clear').addEventListener('click', function() {
+            context.clearRect(0, 0, canvas.width, canvas.height);
+        });
 
-            document.getElementById('clear').addEventListener('click', function() {
-                context.clearRect(0, 0, canvas.width, canvas.height);
-            });
-
-            document.getElementById('save').addEventListener('click', function() {
+        // document.getElementById('save').addEventListener('click', function() {
+            
+            document.getElementById('save').addEventListener('click', function(event) {
                 signatureDataUrl = canvas.toDataURL();
                 document.getElementById('signature-data-url').value = signatureDataUrl;
-                console.log('Signature saved as Data URL:', signatureDataUrl);
-                alert('Signature saved!');
+                event.preventDefault();
+            // AJAX request to save the signature
+            $.ajax({
+                url: '{{ route('getsig') }}',
+                type: 'POST',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    signature_data_url: signatureDataUrl
+                },
+                beforeSend: function(data){
+                    $('.loader').show();
+                },
+                success: function(response) {
+                    if (response.success === 200) {
+                        $('#back-button').hide();
+                        $('#signature-pad').hide();
+                        $('#clear').hide();
+                        $('#save').hide();
+                        $('#create-new-signature-button').show();
+                        $('#save-signature-btn').show();
+                        $('#signature-list').show();
+                        console.log('Signature saved as Data URL:', signatureDataUrl);
+                        swal({
+                            icon: 'success',
+                            title: 'Signature Created!',
+                            text: 'Your signature has been created successfully.',
+                            timer: 2000,
+                            showConfirmButton: false
+                        });
+
+                        $.ajax({
+                            type: 'GET',
+                            url: '{{ route('SignCanvas') }}',
+                            success: function(res) {
+                                $('.loader').hide();
+                                $('.signature-print').html(res.data);
+                            }
+                        });
+                        
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error saving signature:', error);
+                }
             });
         });
-    </script>
+        });
+    // });
+</script>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            var applyDesignBtn = document.getElementById('apply-design');
-            var clearDesignBtn = document.getElementById('clear-design');
-            var userNameInput = document.getElementById('user-name');
-            var signaturePreview = document.getElementById('signature-preview');
 
-            function updatePreview() {
-                var userName = userNameInput.value.trim();
-                if (userName === '') return;
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var applyDesignBtn = document.getElementById('apply-design');
+        var clearDesignBtn = document.getElementById('clear-design');
+        var userNameInput = document.getElementById('user-name');
+        var signaturePreview = document.getElementById('signature-preview');
 
-                var textColor = document.getElementById('text-color').value;
-                var fontValue = document.getElementById('font-style').value;
-                var fontSize = document.getElementById('font-size').value;
-                var slope = document.getElementById('slope').value;
+        function updatePreview() {
+            var userName = userNameInput.value.trim();
+            if (userName === '') return;
 
-                // Convert slope value to degrees
-                var slopeInDegrees = parseInt(slope) + 'deg';
+            var textColor = document.getElementById('text-color').value;
+            var fontValue = document.getElementById('font-style').value;
+            var fontSize = document.getElementById('font-size').value;
+            var slope = document.getElementById('slope').value;
 
-                // Apply the styles to the signature preview
-                signaturePreview.innerHTML = '<span style="color:' + textColor + '; font:' + fontSize + 'px ' +
-                    fontValue + '; transform: rotate(' + slopeInDegrees + ');">' + userName + '</span>';
-            }
+            var slopeInDegrees = parseInt(slope) + 'deg';
 
-            applyDesignBtn.addEventListener('click', updatePreview);
+            signaturePreview.innerHTML = '<span style="color:' + textColor + '; font:' + fontSize + 'px ' +
+                fontValue + '; transform: rotate(' + slopeInDegrees + ');">' + userName + '</span>';
+        }
 
-            userNameInput.addEventListener('input', function() {
-                updatePreview();
+        applyDesignBtn.addEventListener('click', updatePreview);
+
+        userNameInput.addEventListener('input', function() {
+            updatePreview();
+        });
+
+        clearDesignBtn.addEventListener('click', function() {
+            signaturePreview.innerHTML = '';
+        });
+
+        var fontInputs = document.querySelectorAll('.signature-input:not(#user-name)');
+        fontInputs.forEach(function(input) {
+            input.addEventListener('input', updatePreview);
+        });
+
+        document.getElementById('signature-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            captureSignature((success) => {
+                if (success) {
+                    submitForm();
+                }
             });
+        });
 
-            clearDesignBtn.addEventListener('click', function() {
-                // Clear signature preview
-                signaturePreview.innerHTML = '';
+        function captureSignature(callback) {
+            html2canvas(signaturePreview, {
+            }).then(function(canvas) {
+                var imageData = canvas.toDataURL();
+                document.getElementById('imageBase64').value = imageData;
+                callback(true);
+            }).catch(function(error) {
+                console.error('Error capturing signature:', error);
+                callback(false);
             });
+        }
 
-            // Update preview when font size or style changes
-            var fontInputs = document.querySelectorAll('.signature-input:not(#user-name)');
-            fontInputs.forEach(function(input) {
-                input.addEventListener('input', updatePreview);
-            });
+        function submitForm() {
+    var formData = new FormData(document.getElementById('signature-form'));
 
-            function captureSignature() {
-                html2canvas(signaturePreview).then(function(canvas) {
-                    var imageData = canvas.toDataURL(); // Base64-encoded image data
-                    document.getElementById('imageBase64').value =
-                        imageData; // Set the value of the hidden input
+    $.ajax({
+        type: 'POST',  // Ensure the method is POST
+        url: '/savetyped-signature',  // Ensure this matches your route
+        data: formData,
+        processData: false,
+        contentType: false,
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+        beforeSend: function(data){
+            $('.loader').show();
+        },
+        success: function(data) {
+            if (data.success) {
+                swal({
+                    icon: 'success',
+                    title: 'Signature Created!',
+                    text: 'Your signature has been created successfully.',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+                $('#back-btn').hide();
+                $('#signature-form').hide();
+                $('#apply-design').hide();
+                $('#clear-design').hide();
+                $('#create-new-signature-btn').show();
+                $('#save-signature-btns').show();
+                $('input#user-name').val('');
+                $('#signature-preview').empty();
+                $.ajax({
+                        type: 'GET',
+                        url: '{{ route('SignInput') }}',
+                        success: function(res) {
+                            $('.loader').hide();
+                            $('.helloWorld').html(res.data);
+                        }
+                    });
+            } else {
+                swal({
+                    icon: 'error',
+                    title: 'Something Went Wrong!',
+                    text: 'An error occurred while creating your signature. Please try again.',
+                    timer: 2000,
+                    showConfirmButton: false
                 });
             }
+        },
+        error: function(xhr, status, error) {
+            console.error('Error:', error);
+        }
+    });
+}
 
-            // Form submission handling
-            document.getElementById('signature-form').addEventListener('submit', function(event) {
-                event.preventDefault(); // Prevent default form submission
-                captureSignature();
 
-                // Submit the form after capturing the signature
-                setTimeout(() => {
-                    this.submit();
-                }, 1000); // Give some time for the image to be captured
-            });
-        });
-    </script>
+    });
+</script>
+
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Function to show the signature popup
@@ -1228,6 +1335,13 @@
                 });
             });
         });
+
+        $(document).ready(function(){
+    $('#create-new-signature-btn').click(function(){
+        $('#clear-design').show();
+        $('#apply-design').show();
+    });
+});
     </script>
 </body>
 

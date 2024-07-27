@@ -83,22 +83,28 @@ class SignatureController extends Controller
     }
 }
 
-    public function getsig(request $request){
-          // Validate incoming request data
-        $validatedData = $request->validate([
-            'signature_data_url' => 'required|string' // You may need to adjust the validation rules
-        ]);
-        $signatureDataUrl = $validatedData['signature_data_url'];
-        $fileName = 'signature_' . uniqid() . '.png';
-        $filePath = public_path('signatures/' . $fileName);
-        file_put_contents($filePath, base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $signatureDataUrl)));
-        $user = new Signature();
-       $user->user_id = auth()->user()->id;
-       $user->drawn_sig = $fileName;
-       $user->ip_address = request()->ip();
-       $user->save();
-        return redirect()->back()->with('success_message', 'Signature saved successfully!');
-    }
+public function getsig(Request $request)
+{
+    // Validate incoming request data
+    $validatedData = $request->validate([
+        'signature_data_url' => 'required|string' // Adjust the validation rules if needed
+    ]);
+
+    $signatureDataUrl = $validatedData['signature_data_url'];
+    $fileName = 'signature_' . uniqid() . '.png';
+    $filePath = public_path('signatures/' . $fileName);
+    file_put_contents($filePath, base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $signatureDataUrl)));
+
+    $user = new Signature();
+    $user->user_id = auth()->user()->id;
+    $user->drawn_sig = $fileName;
+    $user->ip_address = request()->ip();
+
+    $user->save();
+
+    return response()->json(['success' => 200]);
+}
+
 
 
 public function savetyped(Request $request)
@@ -157,12 +163,14 @@ public function savetyped(Request $request)
         $user->create_sig = $imageName;
         $user->ip_address = request()->ip();
     $user->save();
-        return redirect()->back()->with('success', 'Image saved successfully without background!');
-    } catch (\Exception $e) {
-        // Handle any exceptions or errors
-        return redirect()->back()->with('error', 'Failed to save image.');
-    }
+
+    
+    return response()->json(['success' => 200]);
+} catch (\Exception $e) {
+    return response()->json(['error' => 500]);
 }
+}
+
 
 public function deleteImage(Request $request)
 {
@@ -199,6 +207,23 @@ public function imageDelete(Request $request)
 
 public function edit(){
     return view('document.edit-template');
+}
+
+public function SignInput(){
+    $data['drawSignatures'] = Signature::where('user_id',auth()->user()->id)->get();
+    $data['createSignatures'] = Signature::where('user_id',auth()->user()->id)->get();
+    $data['myTemaplates'] = Document::where('user_id',auth()->user()->id)->get();
+    $view = view('ajax.singature-input',$data);
+    return response(['success' => true, 'data' => $view->render()]);
+}
+
+
+public function SignCanvas(){
+    $data['drawSignatures'] = Signature::where('user_id',auth()->user()->id)->get();
+    $data['createSignatures'] = Signature::where('user_id',auth()->user()->id)->get();
+    $data['myTemaplates'] = Document::where('user_id',auth()->user()->id)->get();
+    $view = view('ajax.create-signature',$data);
+    return response(['success' => true, 'data' => $view->render()]);
 }
 }
 

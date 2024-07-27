@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Template;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade as PDF;
 use Str;
+use Storage;
 
 class TemplateController extends Controller
 {
@@ -23,7 +25,7 @@ class TemplateController extends Controller
     {
         $content = $request->input('content');
         $name = $request->input('name');
-    
+
         if (empty($name)) {
             return redirect()->back()->with('error', 'Name field is required!');
         }
@@ -31,14 +33,31 @@ class TemplateController extends Controller
         if (empty($content)) {
             return redirect()->back()->with('error', 'Content field is required!');
         }
-    
+
         $template = new Template();
         $template->primary_id = Str::random(10);
         $template->user_id = auth()->id();
         $template->name = $name;
         $template->content = $content;
+        $template->pdf = 'pdfs/' . $template->primary_id . '.pdf';
         $template->save();
-    
+
+        if (!Storage::exists('public/pdfs')) {
+            Storage::makeDirectory('public/pdfs', 0755, true);
+        }
+
+        preg_match_all('/<img[^>]*src="([^"]+)"[^>]*>/', $content, $images);
+
+        foreach ($images[1] as $image) {
+            $fullPath = public_path($image);
+            $content = str_replace($image, $fullPath, $content);
+        }
+
+        $pdf = \PDF::loadHTML($content);
+        $pdfContent = $pdf->output();
+
+        Storage::put('public/pdfs/' . $template->primary_id . '.pdf', $pdfContent);
+
         return redirect()->route('template')->with('success', 'Template saved successfully!');
     }
 
@@ -56,7 +75,7 @@ class TemplateController extends Controller
     {
         $name = $request->name;
         $content = $request->content;
-    
+
         if (empty($name)) {
             return redirect()->back()->with('error', 'Name field is required!');
         }
@@ -64,12 +83,17 @@ class TemplateController extends Controller
         if (empty($content)) {
             return redirect()->back()->with('error', 'Content field is required!');
         }
-    
+
         $update = Template::where('primary_id', $primary_id)->update([
             'name' => $name,
             'content' => $content,
         ]);
-    
+
+        // Update the PDF file
+        $template = Template::where('primary_id', $primary_id)->firstorfail();
+        $pdf = PDF::loadHTML($content);
+        $pdf->save(public_path($template->pdf));
+
         if ($update > 0) {
             return redirect()->route('template')->with('success', 'Template updated successfully!');
         } else {
@@ -78,7 +102,9 @@ class TemplateController extends Controller
     }
 
     public function deleteTemplate(Request $request , $primary_id){
-        $template = Template::where('primary_id' , $primary_id)->delete();
+        $template = Template::where('primary_id' , $primary_id)->firstorfail();
+        unlink(public_path($template->pdf)); // Delete the PDF file
+        $template->delete();
 
         if(!empty($template)){
             return redirect()->route('template')->with('success', 'Template deleted successfully!');
@@ -93,5 +119,11 @@ class TemplateController extends Controller
         $templateId = $request->input('templateId');
         $template = Template::find($templateId);
         return $template->content;
+    }
+
+    public function downloadPDF($primary_id)
+    {
+        $template = Template::where('primary_id', $primary_id)->firstorfail();
+        return response()->download(public_path($template->pdf));
     }
 }
