@@ -8,257 +8,7 @@
     <title>{{ env('APP_NAME') }} - Self Signature</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/document.css') }}">
-    <style>
-        .loader {
-            position: fixed;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 9999;
-            background: url('{{ asset('assets/img/spinner2.gif') }}') 50% 50% no-repeat rgb(63 62 51 / 27%);
-            background-size: 120px
-        }
-
-        .close-button {
-            display: none;
-            font-size: 18px;
-            font-weight: bold;
-            color: black;
-            padding: 2px 5px;
-            border-radius: 50%;
-            cursor: pointer;
-        }
-
-        .close-button:hover {
-            color: red;
-        }
-
-        .imagesDrag {
-            cursor: all-scroll;
-        }
-
-        #signature-pad {
-            display: none;
-        }
-
-        #back-button {
-            display: none;
-        }
-
-        .btn {
-            background-color: #04AA6D;
-            border: none;
-            color: white;
-            padding: 7px 10px;
-            border-radius: 3px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            margin: 4px 2px;
-            cursor: pointer;
-        }
-
-        .btn-primary {
-            background-color: #007BFF;
-        }
-
-        #signature-popup {
-            overflow-y: auto;
-            max-height: auto;
-        }
-
-        .dropdown-menu {
-            position: absolute;
-            top: 25px;
-            right: 0;
-            background-color: #f9f9f9;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            padding: 5px 0;
-            display: none;
-        }
-
-        .dropdown-menu.show {
-            display: block;
-        }
-
-        .dropdown-item {
-            padding: 10px 20px;
-            font-size: 14px;
-            color: #333;
-            text-decoration: none;
-            display: block;
-        }
-
-        .dropdown-item:hover {
-            background-color: #f0f0f0;
-            color: #337ab7;
-        }
-
-        .dropdown-item:active {
-            background-color: #337ab7;
-            color: #fff;
-        }
-
-        .popup-content {
-            margin-top: 5%;
-            margin-left: 30%;
-        }
-
-        .field-value {
-            cursor: all-scroll;
-        }
-
-        .input-wrapper {
-            position: relative;
-            display: inline-block;
-        }
-
-        .input-wrapper:hover .close-btn {
-            display: block;
-        }
-
-        .close-btn {
-            position: absolute;
-            right: 0;
-            font-size: 10px;
-            margin-top: -30px;
-            cursor: pointer;
-            display: none;
-        }
-
-        .close-btn::before {
-            content: "\2716";
-            color: black;
-        }
-
-        .close-btn:hover::before {
-            color: red;
-        }
-
-        #signature-pad {
-            border: 1px solid #ced4da;
-            border-radius: 4px;
-            height: 300px;
-            cursor: crosshair;
-        }
-
-        .signature-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 20px;
-        }
-
-        .left-section {
-            width: 45%;
-        }
-
-        .right-section {
-            width: 45%;
-            background-color: #f9f9f9;
-            padding: 15px;
-            border-radius: 5px;
-            box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
-        }
-
-        .right-section>div {
-            margin-bottom: 10px;
-        }
-
-        .right-section label {
-            font-weight: bold;
-        }
-
-        .signature-input {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
-            font-size: 16px;
-            margin-top: 4px;
-        }
-
-        #apply-design,
-        #clear-design {
-            display: block;
-            margin-top: 20px;
-            padding: 10px 20px;
-            background-color: #007bff;
-            color: #fff;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        }
-
-        #apply-design:hover,
-        #clear-design:hover {
-            background-color: #0056b3;
-        }
-
-        .error {
-            border: 1px solid red;
-        }
-
-        .error-message {
-            color: red;
-            font-size: 0.8em;
-        }
-
-        .step3-fields-controls {
-            width: 250px;
-            float: right;
-            background-color: #f0f0f0;
-            padding: 10px;
-            border-left: 1px solid #ddd;
-        }
-
-        .step3-fields-title {
-            margin-top: 0;
-        }
-
-        .step3-fields-list {
-            list-style: none;
-            padding: 0;
-        }
-
-        #signature-preview {
-            padding-top: 5px;
-            margin: 5px;
-        }
-
-        .step3-field-btn {
-            display: block;
-            margin-bottom: 5px;
-            cursor: pointer;
-            background-color: #fff;
-            border: 1px solid #ccc;
-            padding: 5px 10px;
-            border-radius: 3px;
-        }
-
-        .step3-field-btn.active {
-            background-color: #007bff;
-            color: #fff;
-        }
-
-        .step3-field-input {
-            width: 100%;
-            padding: 5px;
-            box-sizing: border-box;
-            margin-top: 5px;
-        }
-
-        .field-value {
-            border: none;
-            border-bottom: 1px solid #000;
-            /* Add desired color for the border */
-        }
-    </style>
+   
 </head>
 
 <body class="self-sign">
@@ -277,7 +27,7 @@
     <div id="signature-popup" class="signature-popup" style="display:none;">
         <span class="close-btn btn-success"></span>
         <div class="popup-content scrollable-content">
-
+            <h3>Choos Signatures</h3>
             <div class="signature-tabs">
                 <button class="tab-btn active" onclick="openTab(event, 'tab-typed')"><i class="fas fa-keyboard"></i>
                     Typed</button>
@@ -285,11 +35,10 @@
                     Drawn</button>
                 <button class="tab-btn" onclick="openTab(event, 'tab-uploaded')"><i class="fas fa-upload"></i>
                     Uploaded</button>
-                <span style="margin-left: 200px; margin-top: 20px; cursor: pointer;"
+                <span style="margin-left: 200px; margin-top: 20px; cursor: pointer; position: absolute;right: 10px;  top: -20px; font-size: 30px;"
                     onclick="closePopup()">&times;</span>
             </div>
             <div id="tab-typed" class="tab-content" style="display: block;">
-                <p>Create Signature</p>
                 <div class="helloWorld" id="signature-listing" style="display: flex; flex-wrap: wrap;">
                     @include('ajax.singature-input')
                 </div>
@@ -298,15 +47,18 @@
                 <button id="save-signature-btns" style="float: right;" class="btn btn-primary">Sign
                     Now</button>
 
+                    
                 <form id="signature-form" style="display: none;" enctype="multipart/form-data" method="POST" action="/saveyped-signature"
                     style="display: block;">
                     @csrf <!-- CSRF token for Laravel -->
+                    <div class="signature-input-sign">
+                        <label for="user-name">Name:</label>
+                        <input type="text" id="user-name" name="user_name" class="signature-input">
+                    </div>
                     <div class="signature-container">
+                        
                         <div class="left-section">
-                            <div>
-                                <label for="user-name">Name:</label>
-                                <input type="text" id="user-name" name="user_name" class="signature-input">
-                            </div>
+                           
                             <div id="signature-preview" class="p-5 mt-5"></div>
                         </div>
                         <div class="right-section">
@@ -338,8 +90,11 @@
                             <input type="hidden" name="imageBase64" id="imageBase64">
                         </div>
                     </div>
-                    <button type="submit" id="apply-design">Submit</button>
-                    <button type="button" id="clear-design">Clear</button>
+                    <div class="bottom-btns">
+                        <button type="submit" id="apply-design">Submit</button>
+                        <button type="button" id="clear-design">Clear</button>
+                    </div>
+                    
                 </form>
 
             </div>
@@ -421,18 +176,15 @@
         </div>
         <form id="document-form-step-3" class="document-form-step-3">
             <div class="document-fields-box step3-fields-box">
+                <div class="file-image-preview">
+
+               
                 <div class="step3-file-preview" id="dragged-elements-container">
                     <img id="chosen-file-image" src="#" alt="Selected File Preview" ondrop="drop(event)"
                         ondragover="allowDrop(event)">
                 </div>
+            </div>
                 <div class="drag-fields-section">
-                    <div class="step3-fields-header">
-                        <h3 class="step3-recipients-title">Recipients</h3>
-                        <div class="step3-recipient">
-                            <div class="step3-recfipient-name">rashid</div>
-                            <div class="step3-recipient-email">rashidali.ww.786@gmail.com</div>
-                        </div>
-                    </div>
                     <div class="step3-right-menu">
                         <div class="step3-fields-controls">
                             <h6>Add Fields</h6>
@@ -485,11 +237,14 @@
         </form>
     </div>
     <div class="document-container">
-        <!-- Step 4: Review & Send -->
-        <div class="document-step document-step-3">
-            <div class="document-section document-section-3">
-                <h2 class="document-step-title">Review and Send</h2>
-                <form id="document-form-step-4" class="document-form-step-3">
+        <div class="document-step document-step-3 document-step-4">
+            <h2 class="document-step-title">Review and Send</h2>
+            <div class="document-section document-section-4">
+                <div class="step4-head">
+                    <p>Message to Recipients</p>
+                    <button>Preview</button>
+                </div>
+                <form id="document-form-step-4" class="document-form-step-4">
                     <div class="document-review-container">
                         <div class="document-message">
                             <label for="document-name" class="document-label">Document Name *</label>
@@ -502,12 +257,9 @@
                             <textarea id="email-message" class="document-textarea" name="message"></textarea>
                             <span class="characters-remaining">Characters remaining: 512</span>
                         </div>
-                        <div class="document-more-settings">
-                            <a href="#" class="more-settings-link">More Setting ></a>
-                        </div>
                         <div class="document-controls">
                             <button type="button" class="document-prev-btn">Previous step</button>
-                            <button type="submit" class="document-send-btn">Send</button>
+                            <button type="submit" class="document-send-btn">Save</button>
                         </div>
                     </div>
                 </form>
