@@ -163,7 +163,7 @@
                 </form>
             </div>
         </div>
-        
+
         <script>
             document.addEventListener('DOMContentLoaded', function() {
                 const templateDropdown = document.getElementById('document-template');
@@ -171,13 +171,13 @@
                 const fileNameInput = document.getElementById('document-file-name');
                 const fileInput = document.getElementById('document-choose-file');
                 const separator = document.querySelector('.seprater');
-        
+
                 templateDropdown.addEventListener('change', function() {
                     if (this.value) {
                         dropBox.style.display = 'none';
                         fileNameInput.style.display = 'none';
                         separator.style.display = 'none';
-                        
+
                         // Remove 'required' attribute when hidden
                         fileInput.removeAttribute('required');
                         fileNameInput.removeAttribute('required');
@@ -185,7 +185,7 @@
                         dropBox.style.display = 'block';
                         fileNameInput.style.display = 'block';
                         separator.style.display = 'block';
-                        
+
                         // Re-add 'required' attribute when visible
                         fileInput.setAttribute('required', 'required');
                         fileNameInput.setAttribute('required', 'required');
@@ -193,7 +193,7 @@
                 });
             });
         </script>
-        
+
 
         <!-- Step 2: Add Recipients -->
         <div class="document-step document-step-2">
@@ -202,7 +202,7 @@
                 <h2>Add Recipients</h2>
                 <form id="document-form-step-2" class="document-form-step-2">
                     <div class="document-recipients-box">
-                
+
                         <br>
                         <div class="recpients-fields">
                             <div class="recp-field">
@@ -220,7 +220,7 @@
                                 </select>
                             </div>
                         </div>
-                
+
                         <div class="document-recipients-add-box">
                             <button type="button" class="document-add-btn">+ Add Recipients</button>
                         </div>
@@ -233,7 +233,7 @@
                         </div>
                     </div>
                 </form>
-                
+
             </div>
         </div>
     </div>
