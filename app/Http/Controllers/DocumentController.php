@@ -12,6 +12,7 @@ use Dompdf\Options;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use TCPDF;
+use Str;
 
 class DocumentController extends Controller
 {
@@ -135,18 +136,19 @@ class DocumentController extends Controller
     }
 
 
-public function duplicate(Request $request)
-{
-    $id = $request->input('id');
-    $document = Document::find($id);
-    if ($document) {
-        $newDocument = $document->replicate();
-        $newDocument->save();
-        return response()->json(['success' => true]);
-    } else {
-        return response()->json(['error' => 'Document not found'], 404);
+    public function duplicate(Request $request)
+    {
+        $id = $request->input('id');
+        $document = Document::find($id);
+        if ($document) {
+            $newDocument = $document->replicate();
+            $newDocument->primary_id = Str::random(10);
+            $newDocument->save();
+            return response()->json(['success' => true]);
+        } else {
+            return response()->json(['error' => 'Document not found'], 404);
+        }
     }
-}
 
 public function updateFolder(Request $request)
 {

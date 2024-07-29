@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Document;
-use App\Models\Signature;
+use App\Models\DrawnSign;
+use App\Models\UploadSign;
+use App\Models\CreateSign;
 use Illuminate\Http\Request;
 
 class RecipientsController extends Controller
@@ -17,8 +19,9 @@ class RecipientsController extends Controller
         $decodedOnce = json_decode($rawJson, true);
         $inputConfig = json_decode($decodedOnce, true);
         $data['document'] = Document::where('primary_id',$primary_id)->firstorfail();
-        $data['drawSignatures'] = Signature::where(['user_id' => auth()->user()->id , 'ip_address' => request()->ip()])->get();
-        $data['createSignatures'] = Signature::where(['user_id' => auth()->user()->id , 'ip_address' => request()->ip()])->get();
+        $data['drawSignatures'] = DrawnSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
+        $data['createSignatures'] = CreateSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
+        $data['uploadSignatures'] = UploadSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
         // if ($document->view == 2) {
             // return view('links.expired');
         // } else{

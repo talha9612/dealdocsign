@@ -19,8 +19,10 @@ class HomeController extends Controller
     }
 
     public function signaturepage(){
-        $data['drawSignatures'] = Signature::where('user_id',auth()->user()->id)->get();
-        $data['createSignatures'] = Signature::where('user_id',auth()->user()->id)->get();
+
+        $data['drawSignatures'] = DrawnSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
+        $data['createSignatures'] = CreateSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
+        $data['uploadSignatures'] = UploadSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
         $data['myTemaplates'] = Document::where('user_id',auth()->user()->id)->get();
         $data['templates'] = Template::where('user_id' , auth()->user()->id)->get();
         return view ('document.signaturpage' ,$data);
