@@ -96,10 +96,11 @@ Route::prefix('document')->group(function () {
     Route::get('delete-template/{primary_id}' , [TemplateController::class , 'deleteTemplate'])->name('deleteTemplate');
 
     Route::get('/get-template-content', [TemplateController::class , 'getTemplateContent'])->name('getTemplateContent');
-
+    Route::post('/upload/signature', [SignatureController::class , 'uploadSignature'])->name('upload.signature');
 
     Route::get('ajax.signature-input' ,[SignatureController::class, 'SignInput'])->name('SignInput');
     Route::get('ajax.create-signature' ,[SignatureController::class, 'SignCanvas'])->name('SignCanvas');
+    Route::get('ajax.upload-signature' ,[SignatureController::class, 'uploadSign'])->name('uploadSign');
 });
 
 });

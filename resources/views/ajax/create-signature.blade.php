@@ -8,8 +8,8 @@
                             @endif
                             <div
                                 style="border: 1px solid #CED4DA; border-radius: 4px; padding: 10px; margin: 10px; margin-left: -5px; position: relative;">
-                                <input type="radio" name="selected_image" value="{{ $drawSign->drawn_sig }}"
-                                    @if ($counter == 0) checked @endif
+                                <input type="radio" name="selected_image" checked value="{{ $drawSign->drawn_sig }}"
+                                     
                                     style="margin-top: 10px; margin-right: 10px;">
                                 <img height="100px" src="{{ asset('signatures/' . $drawSign->drawn_sig) }}"
                                     alt="" class="img-fluid mt-5 pt-5">

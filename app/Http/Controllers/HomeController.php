@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\CreateSign;
-use App\Models\DrawnSign;
 use App\Models\Document;
+use App\Models\DrawnSign;
 use App\Models\Template;
+use App\Models\UploadSign;
+use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
@@ -28,6 +29,7 @@ class HomeController extends Controller
     public function selfsignaturepage(){
         $data['drawSignatures'] = DrawnSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
         $data['createSignatures'] = CreateSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
+        $data['uploadSignatures'] = UploadSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
         $data['myTemaplates'] = Document::where('user_id',auth()->user()->id)->get();
         return view ('document.selfsignature' ,$data);
     }

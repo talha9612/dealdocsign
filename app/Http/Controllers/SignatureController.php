@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Mail\SendDocumentJob;
 use App\Models\CreateSign;
-use App\Models\DrawnSign;
 use App\Models\Document;
+use App\Models\DrawnSign;
+use App\Models\UploadSign;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
@@ -170,7 +171,7 @@ public function savetyped(Request $request)
         $user->ip_address = request()->ip();
     $user->save();
 
-    
+
     return response()->json(['success' => 200]);
 } catch (\Exception $e) {
     return response()->json(['error' => 500]);
@@ -230,6 +231,37 @@ public function SignCanvas(){
     $data['myTemaplates'] = Document::where('user_id',auth()->user()->id)->get();
     $view = view('ajax.create-signature',$data);
     return response(['success' => true, 'data' => $view->render()]);
+}
+
+public function uploadSign(){
+    $data['uploadSignatures'] = UploadSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
+    $data['myTemaplates'] = Document::where('user_id',auth()->user()->id)->get();
+    $view = view('ajax.upload-signature',$data);
+    return response(['success' => true, 'data' => $view->render()]);
+}
+
+
+public function uploadSignature(Request $request)
+{
+    $file = $request->file('upload_sig');
+    $filename = time() . '.' . $file->getClientOriginalExtension();
+
+    // Delete existing signature image
+    $existingSignature = UploadSign::where('user_id', auth()->user()->id)->first();
+    if ($existingSignature) {
+        Storage::disk('public')->delete('signatures/' . $existingSignature->upload_sig);
+        $existingSignature->delete();
+    }
+
+    Storage::disk('public')->putFileAs('signatures', $file, $filename);
+
+    $uploadSign = new UploadSign();
+    $uploadSign->user_id = auth()->user()->id;
+    $uploadSign->upload_sig = $filename;
+    $uploadSign->ip_address = request()->ip();
+    $uploadSign->save();
+
+    return response()->json(['message' => 'Signature uploaded successfully']);
 }
 }
 
