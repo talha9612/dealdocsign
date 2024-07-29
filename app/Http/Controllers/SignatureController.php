@@ -3,8 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Mail\SendDocumentJob;
+use App\Models\CreateSign;
+use App\Models\DrawnSign;
 use App\Models\Document;
-use App\Models\Signature;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
@@ -95,7 +96,9 @@ public function getsig(Request $request)
     $filePath = public_path('signatures/' . $fileName);
     file_put_contents($filePath, base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $signatureDataUrl)));
 
-    $user = new Signature();
+    DrawnSign::where('user_id', auth()->user()->id)->delete();
+
+    $user = new DrawnSign();
     $user->user_id = auth()->user()->id;
     $user->drawn_sig = $fileName;
     $user->ip_address = request()->ip();
@@ -157,8 +160,11 @@ public function savetyped(Request $request)
         // Free up memory
         imagedestroy($image);
 
+        CreateSign::where('user_id', auth()->user()->id)->delete();
+
+
         // Optionally, you can save $imageName to the database
-        $user = new Signature();
+        $user = new CreateSign();
         $user->user_id = auth()->user()->id;
         $user->create_sig = $imageName;
         $user->ip_address = request()->ip();
@@ -180,7 +186,7 @@ public function deleteImage(Request $request)
     if (File::exists($filePath)) {
         File::delete($filePath);
     }
-    Signature::where('drawn_sig', $image)->delete();
+    DrawnSign::where('drawn_sig', $image)->delete();
     return response()->json(['success' => true]);
 }
 
@@ -189,7 +195,7 @@ public function deleteImage(Request $request)
 public function imageDelete(Request $request)
 {
     $imageId = $request->input('image_id');
-    $signature = Signature::where('create_sig', $imageId)->first();
+    $signature = CreateSign::where('create_sig', $imageId)->first();
 
     if ($signature) {
         $filePath = public_path('signatures/' . $imageId);
@@ -210,8 +216,8 @@ public function edit(){
 }
 
 public function SignInput(){
-    $data['drawSignatures'] = Signature::where('user_id',auth()->user()->id)->get();
-    $data['createSignatures'] = Signature::where('user_id',auth()->user()->id)->get();
+    $data['drawSignatures'] = DrawnSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
+    $data['createSignatures'] = CreateSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
     $data['myTemaplates'] = Document::where('user_id',auth()->user()->id)->get();
     $view = view('ajax.singature-input',$data);
     return response(['success' => true, 'data' => $view->render()]);
@@ -219,8 +225,8 @@ public function SignInput(){
 
 
 public function SignCanvas(){
-    $data['drawSignatures'] = Signature::where('user_id',auth()->user()->id)->get();
-    $data['createSignatures'] = Signature::where('user_id',auth()->user()->id)->get();
+    $data['drawSignatures'] = DrawnSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
+    $data['createSignatures'] = CreateSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
     $data['myTemaplates'] = Document::where('user_id',auth()->user()->id)->get();
     $view = view('ajax.create-signature',$data);
     return response(['success' => true, 'data' => $view->render()]);

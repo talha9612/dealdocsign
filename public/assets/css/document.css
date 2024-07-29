@@ -590,7 +590,18 @@ body {
     border-top: none;
 }
 
-.signature-page .loader {
+.signature-page{
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    background: url('/assets/img/spinner2.gif') 50% 50% no-repeat rgb(63 62 51 / 27%);
+    background-size: 120px;
+}
+
+.loader {
     position: fixed;
     left: 0;
     top: 0;

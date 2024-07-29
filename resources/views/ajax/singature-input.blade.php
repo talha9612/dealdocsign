@@ -2,7 +2,6 @@
 @php($counters = 0)
 @forelse ($createSignatures as $createSign)
     @if (!empty($createSign->create_sig))
-        @if ($counters % 2 == 0 && $counters != 0)
 </div>
 <div style="display: flex;">
 @endif
@@ -17,7 +16,7 @@
         <div style="position: absolute; top: 10px; right: 10px; cursor: pointer;">
             <i class="fas fa-ellipsis-v" data-toggle="dropdown"></i>
             <div class="dropdown-menu">
-                <a class="dropdown-item" href="#">Edit</a>
+                {{-- <a class="dropdown-item" href="#">Edit</a> --}}
                 <a class="dropdown-item delete-button" href="#"
                     data-image-id="{{ $createSign->create_sig }}">Delete</a>
             </div>
@@ -25,7 +24,6 @@
     </div>
 </div>
 @php($counters++)
-@endif
 @empty
 <p>No signatures found</p>
 @endforelse

@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateSignaturesTable extends Migration
+class CreateDrawnSignsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,12 +13,11 @@ class CreateSignaturesTable extends Migration
      */
     public function up()
     {
-        Schema::create('signatures', function (Blueprint $table) {
+        Schema::create('drawn_signs', function (Blueprint $table) {
             $table->id();
             $table->integer('user_id')->nullable();
             $table->string('ip_address')->nullable();
             $table->string('drawn_sig')->nullable();
-            $table->string('create_sig')->nullable();
             $table->timestamps();
         });
     }
@@ -30,6 +29,6 @@ class CreateSignaturesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('signatures');
+        Schema::dropIfExists('drawn_signs');
     }
 }
