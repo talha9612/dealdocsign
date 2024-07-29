@@ -119,6 +119,8 @@ body {
 }
 .step3-file-preview img{
     width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 .step3-recipients-title {
     font-size: 18px;
@@ -478,6 +480,18 @@ body {
 .container-recp{
     max-width: 1140px;
     margin: 0 auto;
+    overflow: hidden;
+    position: relative;
+    margin-top: 50px;
+    margin-bottom: 50px;
+}
+.container-recp .file-image-preview {
+    height: auto;
+    padding-bottom: 0;
+    overflow-y: hidden;
+    border-right: 0;
+    background-color: transparent;
+    color: revert;
 }
 #create-new-signature-btn , #create-new-signature-button{
     background: #3a7eff;

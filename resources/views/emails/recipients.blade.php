@@ -127,7 +127,6 @@
             </div>
         </div>
     </div>
-    <div style="margin-bottom: 240px;"></div>
     <div class="container-recp">
         <div class="file-image-preview">
             <div class="step3-file-preview">
