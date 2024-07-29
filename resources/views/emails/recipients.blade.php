@@ -15,7 +15,7 @@
     <div id="signature-popup" class="signature-popup" style="display:none;">
         <span class="close-btn btn-success"></span>
         <div class="popup-content scrollable-content">
-            <h3>Choos Signatures</h3>
+            <h3>Choose Signatures</h3>
             <div class="signature-tabs">
                 <button class="tab-btn active" onclick="openTab(event, 'tab-typed')"><i class="fas fa-keyboard"></i>
                     Typed</button>
@@ -23,7 +23,8 @@
                     Drawn</button>
                 <button class="tab-btn" onclick="openTab(event, 'tab-uploaded')"><i class="fas fa-upload"></i>
                     Uploaded</button>
-                <span style="margin-left: 200px; margin-top: 20px; cursor: pointer; position: absolute;right: 10px;  top: -20px; font-size: 30px;"
+                <span
+                    style="margin-left: 200px; margin-top: 20px; cursor: pointer; position: absolute;right: 10px;  top: -20px; font-size: 30px;"
                     onclick="closePopup()">&times;</span>
             </div>
             <div id="tab-typed" class="tab-content" style="display: block;">
@@ -35,18 +36,18 @@
                 <button id="save-signature-btns" style="float: right;" class="btn btn-primary">Sign
                     Now</button>
 
-                    
-                <form id="signature-form" style="display: none;" enctype="multipart/form-data" method="POST" action="/saveyped-signature"
-                    style="display: block;">
+
+                <form id="signature-form" style="display: none;" enctype="multipart/form-data" method="POST"
+                    action="/saveyped-signature" style="display: block;">
                     @csrf <!-- CSRF token for Laravel -->
                     <div class="signature-input-sign">
                         <label for="user-name">Name:</label>
                         <input type="text" id="user-name" name="user_name" class="signature-input">
                     </div>
                     <div class="signature-container">
-                        
+
                         <div class="left-section">
-                           
+
                             <div id="signature-preview" class="p-5 mt-5"></div>
                         </div>
                         <div class="right-section">
@@ -82,7 +83,7 @@
                         <button type="submit" id="apply-design">Submit</button>
                         <button type="button" id="clear-design">Clear</button>
                     </div>
-                    
+
                 </form>
 
             </div>
@@ -123,7 +124,14 @@
                 </div>
             </div>
             <div id="tab-uploaded" class="tab-content">
-                <p>Upload Signature</p>
+                <label>Upload Signature</label>
+                <br><br>
+                <div class="UploadSignature">
+                    @include('ajax.upload-signature')
+                </div>
+                <button id="saved-signature-btns" style="float: right;" class="btn btn-primary">Sign
+                    Now</button>
+                <input type="file" name="upload_sig" class="field-value" id="upload_sig">
             </div>
         </div>
     </div>
@@ -474,6 +482,56 @@
             }
         });
 
+        document.getElementById('save-signature-btn').addEventListener('click', function(event) {
+            var selectedImage = document.querySelector('input[name="selected_image"]:checked').value;
+
+            if (selectedImage) {
+                var x = event.clientX;
+                var y = event.clientY;
+
+                var img = document.createElement('div');
+                img.className = 'imagesDrag';
+                img.style.position = 'absolute';
+                img.style.left = x + 'px';
+                img.style.top = y + 'px';
+                img.style.backgroundImage = 'url("/signatures/' + selectedImage + '")';
+                img.style.backgroundSize = 'contain';
+                img.style.backgroundRepeat = 'no-repeat';
+                img.style.width = '100px';
+                img.style.height = '50px';
+
+                var closeButton = document.createElement('div');
+                closeButton.className = 'close-button';
+                closeButton.innerHTML = '×';
+                closeButton.style.position = 'absolute';
+                closeButton.style.top = '0px';
+                closeButton.style.right = '0px';
+                closeButton.style.cursor = 'pointer';
+
+                closeButton.addEventListener('click', function() {
+                    img.parentNode.removeChild(img);
+                });
+
+                img.addEventListener('mouseover', function() {
+                    closeButton.style.display = 'block';
+                });
+
+                img.addEventListener('mouseout', function() {
+                    closeButton.style.display = 'none';
+                });
+
+                img.appendChild(closeButton);
+
+                makeDraggable(img);
+
+                var draggedElementsContainer = document.getElementById('dragged-elements-container');
+                draggedElementsContainer.appendChild(img);
+
+                document.getElementById('signature-popup').style.display = 'none';
+            } else {
+                alert('Please select an image to sign');
+            }
+        });
 
 
         function makeDraggable(element) {
