@@ -11,26 +11,45 @@
     <link rel="stylesheet" href="{{ asset('assets/css/document.css') }}">
     <style>
         .container {
-            max-width: 1094px;
-            margin: 40px auto;
-            padding: 20px;
-            background-color: #fff;
-            border: 1px solid #ddd;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            max-width: 1140px;
+    margin: 40px auto;
+    padding: 20px;
+    overflow: hidden;
+    display: block;
+    position: relative;
         }
         .img{
             width: 100px;
             height: 50px;
+        }
+        .view-doc{
+            float: left;
+    margin: 0 20px;
+    background: #fff;
+    padding: 10px;
+    display: block;
+    user-select: none;
+    width: 1000px;
+    height: 1294px;
+    flex: 1 1 0%;
+    outline: rgb(204, 204, 204) solid 1px;
+    box-shadow: rgba(160, 160, 160, 0.4) 0px 0px 5px 0px;
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    position: relative;
+        }
+        .view-doc .doc-image{
+            width: 100%
         }
     </style>
 </head>
 
 <body>
 
-    <div style="margin-bottom: 240px;"></div>
     <div class="container">
-        <div >
-            <img src="{{ asset('storage/files/'.$document->chosen_file_image) }}" alt="">
+        <div class="view-doc">
+            <img class="doc-image" src="{{ asset('storage/files/'.$document->chosen_file_image) }}" alt="">
 
 
 
