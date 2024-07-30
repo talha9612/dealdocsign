@@ -87,25 +87,57 @@
 
 
 
-@if($document->signatures !== null)
-    @php
-        $signaturesJson = $document->signatures;
-        $signatures = json_decode($signaturesJson, true);
-        $data = json_decode($signatures);
+        @if(isset($document->signatures))
+        @php
+            $signaturesJson = $document->signatures;
+            $signatures = json_decode($signaturesJson, true);
+            
+            // Check if the decoded value is an array
+            if (is_array($signatures)) {
+                foreach ($signatures as $signature) {
+                    if (is_array($signature)) {
+                        echo "<img class='img' src='" .
+                            asset($signature['url']) .
+                            "' style='position: absolute; top: " .
+                            $signature['top'] .
+                            '; left: ' .
+                            $signature['left'] .
+                            "' alt='Signature Image'>";
+                    } else {
+                        $data = json_decode($signature, true);
+                        foreach ($data as $sig) {
+                            echo "<img class='img' src='" .
+                                asset($sig['url']) .
+                                "' style='position: absolute; top: " .
+                                $sig['top'] .
+                                '; left: ' .
+                                $sig['left'] .
+                                "' alt='Signature Image'>";
+                        }
+                    }
+                }
+            } else {
+                $data = json_decode($signatures, true);
+                foreach ($data as $signature) {
+                    echo "<img class='img' src='" .
+                        asset($signature['url']) .
+                        "' style='position: absolute; top: " .
+                        $signature['top'] .
+                        '; left: ' .
+                        $signature['left'] .
+                        "' alt='Signature Image'>";
+                }
+            }
+        @endphp
+    @else
+        {{-- <p>No signature image available</p> --}}
+    @endif
 
-        foreach ($data as $signature) {
-            echo "<img class='img' src='" .
-                asset($signature->url) .
-                "' style='position: absolute; top: " .
-                $signature->top .
-                '; left: ' .
-                $signature->left .
-                "' alt='Signature Image'>";
-        }
-    @endphp
-@else
-    {{-- <p>No signature image available</p> --}}
-@endif
+
+
+
+
+
             {{-- @foreach(json_decode($document->draggable_inputs, true) as $inputData)
             @if(isset($inputData['type']) && isset($inputData['placeholder']) && isset($inputData['value']) && isset($inputData['top']) && isset($inputData['left']))
                 <input type="{{ $inputData['type']  }}" placeholder="{{ $inputData['placeholder'] }}" value="{{ $inputData['value'] }}" style="position: absolute; top: {{ $inputData['top'] }}; left: {{ $inputData['left'] }};">

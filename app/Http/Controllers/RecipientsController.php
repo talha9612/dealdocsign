@@ -33,6 +33,8 @@ class RecipientsController extends Controller
     {
         $document = Document::find($primary_id);
         $document->draggable_inputs = $request->input('draggable_inputs');
+        $document->signature = null;
+        $document->signatures = $request->input('signatures');
         $document->status = 'completed';
         $document->save();
         return response()->json(['message' => 'Document updated successfully!']);
