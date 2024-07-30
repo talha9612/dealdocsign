@@ -158,7 +158,7 @@
                         </div>
                         <input type="text" class="document-file-name" id="document-file-name" placeholder="No file chosen" readonly required>
                         <button type="button" class="document-next-btn">Next</button>
-                        <div class="template-content"></div>
+                        {{-- <img id="chosen-file-image" height="800px" width="700px"> --}}
                     </div>
                 </form>
             </div>
@@ -1037,7 +1037,8 @@
         });
     </script>
     <script>
-        $(document).ready(function() {
+$(document).ready(function() {
+    var baseUrl = '{{ asset('storage/pdfs/') }}'; // store the base URL in a variable
     $('#document-template').on('change', function() {
         var templateId = $(this).val();
         if (templateId != '') {
@@ -1046,11 +1047,12 @@
                 url: '{{ route('getTemplateContent') }}',
                 data: {templateId: templateId},
                 success: function(data) {
-                    $('.template-content').html(data);
+                    var imageUrl = baseUrl + '/' + data; // concatenate the URL parts
+                    $('#chosen-file-image').attr('src', imageUrl); // update the src attribute
                 }
             });
         } else {
-            $('.template-content').html('');
+            $('#chosen-file-image').attr('src', '#'); // reset the src attribute
         }
     });
 });

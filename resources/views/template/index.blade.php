@@ -154,7 +154,7 @@ display: block;
 </style>
     <div class="container">
         <div style="float: right; margin-bottom: 10px;">
-            <a href="{{ route('createTemplate') }}" class="btn btn-primary">Template</a>
+            {{-- <a href="{{ route('createTemplate') }}" class="btn btn-primary">Template</a> --}}
         </div>
         <table class="table table-bordered table-hover">
             <thead>
@@ -170,9 +170,13 @@ display: block;
                     <td>{{ ++$index }}</td>
                     <td>{{ $template->name }}</td>
                     <td>
-                        <a href="{{ route('viewTemplate', $template->primary_id) }}"><i style="color: rgb(46, 188, 188);" class="fa fa-eye"></i></a> &nbsp;|&nbsp;
-                        <a href="{{ route('editTemplate', $template->primary_id) }}"><i style="color: rgb(55, 155, 55);" class="fa fa-edit"></i></a> &nbsp;|&nbsp;
-                        <a href="{{ route('deleteTemplate', $template->primary_id) }}" onclick="return confirm('Are you sure you want to delete this template?')"><i style="color: red;" class="fa fa-trash"></i></a>
+                        <a href="{{ route('viewTemplate', $template->primary_id) }}"><i style="color: rgb(46, 188, 188);" class="fa fa-eye"></i></a>
+                        @if(Auth::check() && Auth::user()->id == $template->user_id)
+                            &nbsp;|&nbsp;
+                            <a href="{{ route('editTemplate', $template->primary_id) }}"><i style="color: rgb(55, 155, 55);" class="fa fa-edit"></i></a>
+                            &nbsp;|&nbsp;
+                            <a href="{{ route('deleteTemplate', $template->primary_id) }}" onclick="return confirm('Are you sure you want to delete this template?')"><i style="color: red;" class="fa fa-trash"></i></a>
+                        @endif
                     </td>
                 </tr>
                 @empty

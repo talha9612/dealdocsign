@@ -157,7 +157,7 @@ display: block;
             <a href="{{ route('template') }}" class="btn btn-primary">Template</a>
         </div>
         <div style="margin-top: 100px;">
-            {!! $template->content !!}
+            <img style="height: 900px;" src="{{ asset('storage/pdfs/'.$template->pdf) }}" alt="">
         </div>
 
     </div>

@@ -24,7 +24,9 @@ class HomeController extends Controller
         $data['createSignatures'] = CreateSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
         $data['uploadSignatures'] = UploadSign::where('user_id',auth()->user()->id)->orderBy('id','DESC')->take(1)->get();
         $data['myTemaplates'] = Document::where('user_id',auth()->user()->id)->get();
-        $data['templates'] = Template::where('user_id' , auth()->user()->id)->get();
+        $data['templates'] = Template::where('user_id', auth()->user()->id)
+                                    ->orWhereNull('user_id')
+                                    ->get();
         return view ('document.signaturpage' ,$data);
     }
 

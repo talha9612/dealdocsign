@@ -12,9 +12,12 @@ class TemplateController extends Controller
 {
 
     public function template(){
-        $data['templates'] = Template::where('user_id' , auth()->user()->id)->get();
-        return view('template.index' , $data);
+        $data['templates'] = Template::where('user_id', auth()->user()->id)
+                                    ->orWhereNull('user_id')
+                                    ->get();
+        return view('template.index', $data);
     }
+
 
 
     public function createTemplate(){
@@ -118,7 +121,7 @@ class TemplateController extends Controller
     {
         $templateId = $request->input('templateId');
         $template = Template::find($templateId);
-        return $template->content;
+        return $template->pdf;
     }
 
     public function downloadPDF($primary_id)

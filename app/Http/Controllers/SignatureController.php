@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\ImageManagerStatic as Image;
 use Str;
+use GuzzleHttp\Client;
 
 class SignatureController extends Controller
 {
@@ -34,15 +35,28 @@ class SignatureController extends Controller
     // }
 
     public function handleRequest(Request $request)
-{
-    $data = $request->all();
-    $base64Image = $request->input('chosen_file_image');
-
-    $extension = explode('/', mime_content_type($base64Image))[1];
-    $filename = 'image_' . time() . '.' . $extension;
-    $decodedImage = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
-
-    Storage::disk('public')->put('files/' . $filename, $decodedImage);
+    {
+        $data = $request->all();
+        $chosenFileImage = $request->input('chosen_file_image');
+    
+        if (Str::startsWith($chosenFileImage, 'data:image/')) {
+            // Base64 encoded image
+            $extension = explode('/', mime_content_type($chosenFileImage))[1];
+            $filename = 'image_' . time() . '.' . $extension;
+            $decodedImage = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $chosenFileImage));
+            Storage::disk('public')->put('files/' . $filename, $decodedImage);
+        } else {
+            // URL image
+            $filename = basename($chosenFileImage);
+            $extension = pathinfo($filename, PATHINFO_EXTENSION);
+            $imageData = file_get_contents($chosenFileImage);
+            $fp = fopen($filename, 'w');
+            fwrite($fp, $imageData);
+            fclose($fp);
+            Storage::disk('public')->put('files/' . $filename, file_get_contents($filename));
+            unlink($filename); // remove the temporary file
+        }
+    
 
     $document = new Document();
     $document->user_id = auth()->user()->id;

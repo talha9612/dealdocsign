@@ -15,10 +15,10 @@ class CreateTemplatesTable extends Migration
     {
         Schema::create('templates', function (Blueprint $table) {
             $table->id();
-            $table->integer('user_id');
+            $table->integer('user_id')->nullable();
             $table->string('name');
             $table->string('primary_id');
-            $table->string('pdf');
+            $table->string('pdf')->nullable();
             $table->longText('content');
             $table->timestamps();
         });
