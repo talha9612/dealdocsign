@@ -1134,7 +1134,7 @@
                                     <option value="needs-to-sign">Needs to Sign</option>
                                 </select>
                             </div>
-                            <div class="recp-field">
+                            <div class="recp-field recp-close-btn">
                                 <button type="button" class="remove-btn">x</button>
                             </div>
                         </div>

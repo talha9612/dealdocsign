@@ -8,7 +8,7 @@
     <title>DealDocSign Documents</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/document.css') }}">
-    
+
 </head>
 
 <body>
@@ -138,73 +138,74 @@
     <div class="container-recp">
         <div class="file-image-preview">
             <div class="step3-file-preview">
-            <img src="{{ asset('storage/files/' . $document->chosen_file_image) }}" alt="">
-            @foreach (array_map(function ($input) {
+                <img src="{{ asset('storage/files/' . $document->chosen_file_image) }}" alt="">
+                @foreach (array_map(function ($input) {
         return json_decode($input, true);
     }, json_decode($document->draggable_inputs)) as $inputData)
-                <input class="saveData" type="{{ $inputData['type'] }}" placeholder="{{ $inputData['placeholder'] }}"
-                    value="{{ $inputData['value'] }}"
-                    style="position: absolute; top: {{ $inputData['top'] }}; left: {{ $inputData['left'] }};">
-            @endforeach
-            @if (is_array($inputConfig))
-                <input type="{{ $inputConfig['type'] }}" placeholder="{{ $inputConfig['placeholder'] }}"
-                    value="{{ $inputConfig['value'] }}"
-                    style="position: absolute; top: {{ $inputConfig['top'] }}; left: {{ $inputConfig['left'] }};">
-            @else
+                    <input class="saveData" type="{{ $inputData['type'] }}"
+                        placeholder="{{ $inputData['placeholder'] }}" value="{{ $inputData['value'] }}"
+                        style="position: absolute; top: {{ $inputData['top'] }}; left: {{ $inputData['left'] }};">
+                @endforeach
+                @if (is_array($inputConfig))
+                    <input type="{{ $inputConfig['type'] }}" placeholder="{{ $inputConfig['placeholder'] }}"
+                        value="{{ $inputConfig['value'] }}"
+                        style="position: absolute; top: {{ $inputConfig['top'] }}; left: {{ $inputConfig['left'] }};">
+                @else
+                @endif
 
-            @endif
 
-
-            @php
-                function recursiveJsonDecode($data)
-                {
-                    if (is_string($data)) {
-                        $data = json_decode($data, true);
-                        if (json_last_error() !== JSON_ERROR_NONE) {
-                            // Handle the error, e.g. log it or throw an exception
-                            Log::error('Error decoding JSON: ' . json_last_error_msg());
-                            return [];
-                        }
-                    }
-                    if (is_array($data)) {
-                        foreach ($data as &$value) {
-                            if (is_string($value)) {
-                                $value = recursiveJsonDecode($value);
+                @php
+                    function recursiveJsonDecode($data)
+                    {
+                        if (is_string($data)) {
+                            $data = json_decode($data, true);
+                            if (json_last_error() !== JSON_ERROR_NONE) {
+                                // Handle the error, e.g. log it or throw an exception
+                                Log::error('Error decoding JSON: ' . json_last_error_msg());
+                                return [];
                             }
                         }
+                        if (is_array($data)) {
+                            foreach ($data as &$value) {
+                                if (is_string($value)) {
+                                    $value = recursiveJsonDecode($value);
+                                }
+                            }
+                        }
+                        return $data;
                     }
-                    return $data;
-                }
 
-                $signatureInputData = recursiveJsonDecode($document->signature);
+                    $signatureInputData = recursiveJsonDecode($document->signature);
 
-                if (
-                    !isset($signatureInputData['type']) ||
-                    !isset($signatureInputData['placeholder']) ||
-                    !isset($signatureInputData['value']) ||
-                    !isset($signatureInputData['top']) ||
-                    !isset($signatureInputData['left'])
-                ) {
-                    // Handle the error, e.g. log it or throw an exception
-                    Log::error('Invalid signature input data structure');
-                } else {
-                    echo '<input type="' .
-                        $signatureInputData['type'] .
-                        '" placeholder="' .
-                        $signatureInputData['placeholder'] .
-                        '" value="' .
-                        $signatureInputData['value'] .
-                        '" style="position: absolute; top: ' .
-                        $signatureInputData['top'] .
-                        '; left: ' .
-                        $signatureInputData['left'] .
-                        ';">';
-                }
-            @endphp
+                    if (
+                        !isset($signatureInputData['type']) ||
+                        !isset($signatureInputData['placeholder']) ||
+                        !isset($signatureInputData['value']) ||
+                        !isset($signatureInputData['top']) ||
+                        !isset($signatureInputData['left'])
+                    ) {
+                        // Handle the error, e.g. log it or throw an exception
+                        Log::error('Invalid signature input data structure');
+                    } else {
+                        echo '<input type="' .
+                            $signatureInputData['type'] .
+                            '" placeholder="' .
+                            $signatureInputData['placeholder'] .
+                            '" value="' .
+                            $signatureInputData['value'] .
+                            '" style="position: absolute; top: ' .
+                            $signatureInputData['top'] .
+                            '; left: ' .
+                            $signatureInputData['left'] .
+                            ';">';
+                    }
+                @endphp
 
+            </div>
         </div>
+        <div class="doc-save-btn">
+            <button id="save-btn">Save</button>
         </div>
-        <button id="save-btn">Save</button>
     </div>
 
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
@@ -955,7 +956,7 @@
                                     <option value="needs-to-sign">Needs to Sign</option>
                                 </select>
                             </div>
-                            <div class="recp-field">
+                            <div class="recp-field recp-close-btn">
                                 <button type="button" class="remove-btn">x</button>
                             </div>
                         </div>
@@ -990,6 +991,7 @@
             });
         });
     </script>
+
 </body>
 
 </html>
