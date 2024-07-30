@@ -15,11 +15,10 @@
         </div>
         <div class="tab">
             <button class="tablinks active" onclick="openTab(event, 'All')" id="defaultOpen">All</button>
-            <button class="tablinks" onclick="openTab(event, 'INeedToSign')" id="slefsigned">I Need to Sign</button>
+            <button class="tablinks" onclick="openTab(event, 'INeedToSign')" id="slefsigned">Self Signed</button>
             <button class="tablinks" onclick="openTab(event, 'WaitingForOthers')" id="waiting">Waiting for Others</button>
             <button class="tablinks" onclick="openTab(event, 'ExpiringSoon')" id="expriring">Expiring Soon</button>
             <button class="tablinks" onclick="openTab(event, 'Completed')" id="compelted">Completed</button>
-            <button class="tablinks" onclick="openTab(event, 'Draft')">Draft</button>
         </div>
 
         <div id="search-results"></div>
@@ -147,7 +146,7 @@
                             </td>
                             <td>
                                 <div class="dropdown">
-                                    <button class="dropbtn">More</button>
+                                    <span class="dropbtn">More</span>
                                     <div class="dropdown-content">
                                         <a href="{{ route('document.view', $pending->primary_id) }}"
                                             class="view-document">View
@@ -216,7 +215,7 @@
                             </td>
                             <td>
                                 <div class="dropdown">
-                                    <button class="dropbtn">More</button>
+                                    <span class="dropbtn">More</span>
                                     <div class="dropdown-content">
                                         <a href="{{ route('document.view', $expire->primary_id) }}"
                                             class="view-document">View
@@ -285,7 +284,7 @@
                             </td>
                             <td>
                                 <div class="dropdown">
-                                    <button class="dropbtn">More</button>
+                                    <span class="dropbtn">More</span>
                                     <div class="dropdown-content">
                                         <a href="{{ route('document.view', $complete->primary_id) }}"
                                             class="view-document">View

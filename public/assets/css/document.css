@@ -104,14 +104,14 @@ body {
     justify-content: center;
     position: relative;
 }
-.file-image-preview{
+/* .file-image-preview{
     height: calc(-104px + 100vh);
     padding-bottom: 48px;
     overflow-y: auto;
     border-right: 1px solid rgb(223, 227, 231);
     background-color: rgb(249, 251, 254);
     color: rgb(36, 36, 36);
-}
+} */
 .drag-fields-section{
     width: 20%;
     float: right;
