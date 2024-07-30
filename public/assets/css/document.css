@@ -327,6 +327,12 @@ body {
     background: transparent;
     top: 7px;
 }
+#text-color{
+    color: revert;
+    background: revert;
+    padding: revert;
+}
+
 .recp-close-btn button{
     background: transparent;
     border: navajowhite;

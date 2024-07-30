@@ -802,7 +802,11 @@ body {
 .register-login .container{
   overflow: hidden;
 }
-
+#profile-icon span{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
 @media (max-width: 570px) {
   form {
     padding: 0 1.5rem;

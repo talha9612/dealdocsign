@@ -61,7 +61,7 @@
                 @if (isset($input['value']) && !empty($input['value']))
                     <input type="{{ $input['type'] }}" placeholder="{{ $input['placeholder'] }}"
                         value="{{ $input['value'] }}"
-                        style="position: absolute; top: {{ $input['top'] }}; left: {{ $input['left'] }};"
+                        style="background: transparent; border: none; position: absolute; top: {{ $input['top'] }}; left: {{ $input['left'] }};"
                         class="draggable-input">
                 @endif
             @endforeach
