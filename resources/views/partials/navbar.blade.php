@@ -23,12 +23,12 @@
                     @if (!empty(auth()->user()->profile_pic))
                         <img style="margin-left: -35px; height: 30px; border-radius: 100%; width:30px; object-fit:cover;"
                              src="{{ asset('storage/profile_pics/' . auth()->user()->profile_pic) }}" alt="">
-                        <div style="margin-top: -26px;">
+                        <div>
                             <span>{{ Auth::user()->username }}</span>
                         </div>
                     @else
                         <i class="fas fa-user-circle"></i>
-                        <div style="margin-top: -26px;">
+                        <div>
                             <span>{{ Auth::user()->username }}</span>
                         </div>
                     @endif
