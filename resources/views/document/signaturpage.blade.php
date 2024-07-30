@@ -224,9 +224,6 @@
                         <div class="document-recipients-add-box">
                             <button type="button" class="document-add-btn">+ Add Recipients</button>
                         </div>
-                        <div class="document-recipients-order">
-                            <label><input type="checkbox"> Set signing order</label>
-                        </div>
                         <div class="document-controls">
                             <button type="button" class="document-prev-btn">Previous step</button>
                             <button type="button" class="document-next-btn">Next</button>
@@ -1024,7 +1021,7 @@
                                     <option value="needs-to-sign">Needs to Sign</option>
                                 </select>
                             </div>
-                            <div class="recp-field">
+                            <div class="recp-field recp-close-btn">
                                 <button type="button" class="remove-btn">x</button>
                             </div>
                         </div>
