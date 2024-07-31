@@ -19,7 +19,7 @@ class CreateTemplatesTable extends Migration
             $table->string('name');
             $table->string('primary_id');
             $table->string('pdf')->nullable();
-            $table->longText('content');
+            $table->longText('content')->nullable();
             $table->timestamps();
         });
     }
