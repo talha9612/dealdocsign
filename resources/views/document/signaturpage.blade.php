@@ -251,11 +251,11 @@
 
                 <div class="drag-fields-section">
                     <div class="step3-fields-header">
-                        <h3 class="step3-recipients-title">Recipients</h3>
+                        <!-- <h3 class="step3-recipients-title">Recipients</h3>
                         <div class="step3-recipient">
                             <div class="step3-recfipient-name">rashid</div>
                             <div class="step3-recipient-email">rashidali.ww.786@gmail.com</div>
-                        </div>
+                        </div> -->
                     </div>
                     <div class="step3-right-menu">
                         <div class="step3-fields-controls">
@@ -315,7 +315,6 @@
             <div class="document-section document-section-4">
                 <div class="step4-head">
                     <p>Message to Recipients</p>
-                    <button>Preview</button>
                 </div>
                 <form id="document-form-step-4" class="document-form-step-4">
                     <div class="document-review-container">

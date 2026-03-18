@@ -245,11 +245,11 @@
     </div>
     <div class="document-container">
         <div class="document-step document-step-3 document-step-4">
-            <h2 class="document-step-title">Review and Send</h2>
+            <h2 class="document-step-title">Review and Save</h2>
             <div class="document-section document-section-4">
                 <div class="step4-head">
                     <p>Message to Recipients</p>
-                    <button>Preview</button>
+                 
                 </div>
                 <form id="document-form-step-4" class="document-form-step-4">
                     <div class="document-review-container">
